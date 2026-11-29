@@ -9,7 +9,7 @@
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![Web Crypto API](https://img.shields.io/badge/Web_Crypto_API-0F172A?style=for-the-badge)](https://developer.mozilla.org/en-US/docs/Web/API/Web_Crypto_API)
 
-[View Live Demo](https://kumaran247.github.io/Password-Generator/) · [Report Bug](https://github.com/kumaran247/Password-Generator/issues) · [Request Feature](https://github.com/kumaran247/Password-Generator/issues)
+[View Live Demo](https://kumaran247.github.io/Password-Generator/) 
 
 </div>
 
