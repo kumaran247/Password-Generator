@@ -1,1552 +1,1475 @@
-// =========================================================
-// SecurePass — 1Password Enterprise Style Script Engine
-// Zero-Knowledge Client-Side Cryptography & Color Syntax
-// =========================================================
-
-// Built-in 600+ Word Diceware Wordlist for Memorable Passphrases
-const WORDLIST = [
-    "ability", "able", "about", "above", "accept", "accord", "account", "across", "action", "active",
-    "actor", "actual", "adapt", "admit", "adopt", "advance", "advice", "affect", "afford", "afraid",
-    "after", "again", "against", "agent", "agree", "ahead", "airline", "airport", "alarm", "album",
-    "alert", "alien", "alive", "allow", "almost", "alone", "along", "already", "also", "alter",
-    "always", "amaze", "amber", "among", "amount", "anchor", "ancient", "angel", "anger", "angle",
-    "animal", "annual", "answer", "anthem", "anybody", "anyone", "anyway", "apart", "apollo", "appeal",
-    "appear", "apple", "apply", "apron", "arcade", "arch", "arctic", "arena", "argue", "armor",
-    "army", "around", "arrange", "array", "arrest", "arrive", "arrow", "artist", "ascent", "aspect",
-    "aspire", "asset", "assist", "assume", "assure", "astron", "atlas", "atom", "attach", "attack",
-    "attain", "attend", "august", "author", "auto", "autumn", "avatar", "avenue", "avoid", "awake",
-    "award", "aware", "awesome", "axis", "badge", "balance", "balcony", "bamboo", "banana", "banner",
-    "baron", "barrier", "base", "basic", "basket", "battery", "battle", "beacon", "beam", "bear",
-    "beast", "beauty", "become", "before", "begin", "behave", "behind", "belief", "belong", "below",
-    "bench", "benefit", "berry", "beside", "beyond", "binary", "bird", "bison", "bitter", "blade",
-    "blaze", "blend", "bless", "block", "blossom", "blue", "board", "boast", "body", "boiler",
-    "bold", "bolt", "bonus", "border", "bounce", "bound", "bounty", "bracket", "brain", "branch",
-    "brave", "breeze", "brick", "bridge", "bright", "brisk", "bronze", "brother", "brush", "bubble",
-    "budget", "buffer", "build", "bullet", "bundle", "buoyant", "burn", "burst", "cabin", "cable",
-    "cactus", "cadet", "calm", "camera", "camp", "canal", "canary", "candle", "canvas", "canyon",
-    "capital", "captain", "capture", "carbon", "card", "careful", "cargo", "carpet", "carrier", "castle",
-    "catalyst", "catch", "cater", "cavern", "cease", "cedar", "ceiling", "center", "century", "ceramic",
-    "chain", "chair", "chalk", "champion", "chance", "change", "channel", "chapter", "charge", "chariot",
-    "charm", "chart", "chase", "cheerful", "cheetah", "cherry", "chest", "chief", "chimney", "choice",
-    "chrome", "chunk", "cipher", "circle", "circuit", "citadel", "citizen", "citrus", "city", "civic",
-    "civil", "claim", "clamp", "clarity", "classic", "clean", "clear", "clever", "cliff", "climate",
-    "climb", "cloak", "clock", "clone", "close", "cloud", "clover", "cluster", "coach", "coast",
-    "cobalt", "cobra", "coffee", "cohort", "collect", "colony", "column", "combat", "combine", "comet",
-    "comfort", "command", "compact", "compass", "complex", "compose", "compute", "concept", "condor", "conduit",
-    "connect", "conquer", "console", "constant", "control", "convert", "copper", "coral", "corner", "corona",
-    "cortex", "cosmic", "cosmos", "cotton", "council", "counsel", "courage", "course", "cove", "coyote",
-    "cradle", "craft", "crane", "crater", "creativity", "creator", "creek", "crescent", "crest", "cricket",
-    "crimson", "crisis", "crisp", "cross", "crowd", "crown", "crucial", "cruise", "crystal", "cube",
-    "culture", "curious", "current", "cursor", "curve", "custom", "cyber", "cycle", "cyclone", "cylinder",
-    "dagger", "daily", "damage", "dance", "danger", "daring", "darwin", "dash", "database", "dawn",
-    "daylight", "dazzle", "dealer", "debris", "decade", "decide", "decimal", "declare", "decoder", "defense",
-    "define", "degree", "delay", "delta", "demand", "demise", "denial", "dense", "deposit", "depth",
-    "deputy", "derive", "desert", "design", "desire", "desktop", "detail", "detect", "develop", "device",
-    "devote", "dialog", "diamond", "diesel", "differ", "digital", "dignity", "dilemma", "dimension", "dingo",
-    "diploma", "direct", "discover", "display", "distant", "diver", "diverse", "divide", "divine", "doctor",
-    "domain", "donate", "donkey", "donor", "doorway", "dormant", "double", "dragon", "drain", "drama",
-    "drastic", "draw", "dream", "drift", "drill", "drive", "drone", "drop", "drum", "dryer",
-    "duck", "duet", "dune", "dynamic", "dynamo", "eager", "eagle", "early", "earth", "easel",
-    "echo", "eclipse", "economy", "ecosystem", "edge", "editor", "educate", "effort", "elastic", "elder",
-    "electric", "element", "elephant", "elevate", "elite", "embark", "emblem", "emerald", "emerge", "emission",
-    "empire", "employ", "empower", "empty", "enable", "enact", "enchant", "encode", "endless", "endorse",
-    "endure", "energy", "enforce", "engage", "engine", "enhance", "enjoy", "enlist", "enough", "enrich",
-    "enroll", "ensure", "enter", "entire", "entry", "envoy", "episode", "epoch", "equal", "equip",
-    "era", "erase", "erosion", "error", "escape", "escort", "essay", "essence", "estate", "eternal",
-    "ethics", "ethos", "evade", "even", "event", "evident", "evolve", "exact", "exalt", "examine",
-    "example", "exceed", "excel", "exchange", "excite", "exclude", "execute", "exempt", "exercise", "exhaust",
-    "exhibit", "exile", "exist", "exotic", "expand", "expect", "expert", "expire", "explain", "explore",
-    "expose", "express", "extend", "extra", "extract", "extreme", "eyeball", "fabric", "factor", "factory",
-    "faculty", "fade", "falcon", "famous", "fancy", "fantasy", "farmer", "fashion", "faster", "father",
-    "fatigue", "fault", "fauna", "favor", "feast", "feature", "federal", "feedback", "feline", "fellow",
-    "female", "fence", "festival", "fiber", "fiction", "field", "fierce", "filter", "final", "finance",
-    "finder", "finger", "finish", "firewall", "firmware", "fiscal", "flame", "flash", "flavor", "fleet",
-    "flight", "floating", "flood", "floral", "flourish", "flow", "fluid", "flush", "flutter", "focus",
-    "folder", "folklore", "follow", "fond", "footage", "forbid", "force", "forecast", "forest", "forge",
-    "format", "formula", "fortune", "forum", "forward", "fossil", "foster", "found", "fox", "fraction",
-    "fragment", "frame", "freedom", "frequency", "fresh", "friction", "friend", "frigate", "frontier", "frost",
-    "fuel", "fulfill", "function", "fundamental", "fusion", "future", "gadget", "galaxy", "galley", "gamma",
-    "garden", "garment", "garnet", "gasoline", "gateway", "gather", "gauge", "gazelle", "gear", "gemini",
-    "general", "generator", "generic", "genesis", "genius", "genre", "genuine", "geology", "gesture", "giant",
-    "glacier", "glamour", "glance", "glider", "glimmer", "glimpse", "global", "globe", "glory", "glow",
-    "goblet", "goddess", "golden", "good", "gospel", "govern", "grace", "gradient", "grain", "grand",
-    "granite", "grape", "graph", "grasp", "gravity", "great", "green", "grid", "griffin", "ground",
-    "group", "grove", "grow", "guard", "guardian", "guest", "guidance", "guide", "guitar", "guru"
-];
-
-// NATO Phonetic Alphabet Map
-const NATO_MAP = {
-    'a': 'Alfa', 'b': 'Bravo', 'c': 'Charlie', 'd': 'Delta', 'e': 'Echo',
-    'f': 'Foxtrot', 'g': 'Golf', 'h': 'Hotel', 'i': 'India', 'j': 'Juliett',
-    'k': 'Kilo', 'l': 'Lima', 'm': 'Mike', 'n': 'November', 'o': 'Oscar',
-    'p': 'Papa', 'q': 'Quebec', 'r': 'Romeo', 's': 'Sierra', 't': 'Tango',
-    'u': 'Uniform', 'v': 'Victor', 'w': 'Whiskey', 'x': 'X-ray', 'y': 'Yankee', 'z': 'Zulu',
-    '0': 'Zero', '1': 'One', '2': 'Two', '3': 'Three', '4': 'Four',
-    '5': 'Five', '6': 'Six', '7': 'Seven', '8': 'Eight', '9': 'Nine',
-    '!': 'Exclamation', '@': 'At-Sign', '#': 'Hash/Pound', '$': 'Dollar', '%': 'Percent',
-    '^': 'Caret', '&': 'Ampersand', '*': 'Asterisk', '(': 'Open-Paren', ')': 'Close-Paren',
-    '-': 'Hyphen', '_': 'Underscore', '+': 'Plus', '=': 'Equals', '{': 'Open-Brace',
-    '}': 'Close-Brace', '[': 'Open-Bracket', ']': 'Close-Bracket', '|': 'Pipe',
-    ':': 'Colon', ';': 'Semicolon', '<': 'Less-Than', '>': 'Greater-Than',
-    ',': 'Comma', '.': 'Period/Dot', '?': 'Question', '/': 'Slash', '\\': 'Backslash',
-    '~': 'Tilde', '`': 'Backtick'
-};
-
-// Global App State
-let currentGeneratorMode = 'random'; // 'random' | 'passphrase' | 'pin' | 'pronounceable'
-let passwordHistory = [];
-let isPasswordMasked = false;
-
-// =========================================================
-// Initialization
-// =========================================================
-document.addEventListener('DOMContentLoaded', () => {
-    initTheme();
-    initHistory();
-    initEventListeners();
-    initSliders();
-    generatePassword(); // Initial generation on load
+document.addEventListener("DOMContentLoaded", () => {
+  initNavigation();
+  initPasswordGenerator();
+  initPasswordStrengthChecker();
 });
 
-// =========================================================
-// Cryptographic Random Number Engine
-// =========================================================
+/**
+ * Sets up mobile menu toggling and closes the menu after selecting a link.
+ */
+function initNavigation() {
+  const navToggle = document.getElementById("nav-toggle");
+  const primaryNav = document.getElementById("primary-nav");
+
+  if (!navToggle || !primaryNav) {
+    return;
+  }
+
+  const navLinks = primaryNav.querySelectorAll(".nav-link");
+
+  function setMenuOpen(isOpen) {
+    primaryNav.classList.toggle("is-open", isOpen);
+    navToggle.setAttribute("aria-expanded", String(isOpen));
+  }
+
+  navToggle.addEventListener("click", () => {
+    const isCurrentlyOpen = navToggle.getAttribute("aria-expanded") === "true";
+    setMenuOpen(!isCurrentlyOpen);
+  });
+
+  navLinks.forEach((link) => {
+    link.addEventListener("click", () => {
+      setMenuOpen(false);
+    });
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && primaryNav.classList.contains("is-open")) {
+      setMenuOpen(false);
+      navToggle.focus();
+    }
+  });
+}
+
+const MIN_PASSWORD_LENGTH = 8;
+const MAX_PASSWORD_LENGTH = 25;
+
+const CHAR_SETS = {
+  uppercase: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+  lowercase: "abcdefghijklmnopqrstuvwxyz",
+  numbers: "0123456789",
+  symbols: "!@#$%^&*()-_=+[]{};:,.<>?/",
+};
+
+const SIMILAR_CHARS = new Set(["O", "0", "I", "l", "1"]);
+const AMBIGUOUS_CHARS = new Set([
+  "{", "}", "[", "]", "(", ")", "/", "\\", "'", "\"", "~", ",", ";", ":", ".", "<", ">",
+]);
+
+/**
+ * Returns a cryptographically secure random integer in [0, max) using rejection sampling
+ * to eliminate modulo bias.
+ * @param {number} max - Exclusive upper bound (positive integer).
+ * @returns {number}
+ */
 function getSecureRandomInt(max) {
-    if (max <= 0) return 0;
-    const array = new Uint32Array(1);
-    window.crypto.getRandomValues(array);
-    return array[0] % max;
+  if (!Number.isInteger(max) || max <= 0 || max > 0x100000000) {
+    throw new Error("Invalid random selection range.");
+  }
+  if (max === 1) {
+    return 0;
+  }
+
+  const cryptoObj = globalThis.crypto;
+  if (!cryptoObj || typeof cryptoObj.getRandomValues !== "function") {
+    throw new Error("Secure random number generation is unavailable in this browser.");
+  }
+
+  const limit = Math.floor(0x100000000 / max) * max;
+  const buffer = new Uint32Array(1);
+  let randomValue = 0;
+
+  do {
+    cryptoObj.getRandomValues(buffer);
+    randomValue = buffer[0];
+  } while (randomValue >= limit);
+
+  return randomValue % max;
 }
 
-function getSecureRandomChar(chars) {
-    if (!chars || chars.length === 0) return '';
-    return chars[getSecureRandomInt(chars.length)];
+/**
+ * Performs an in-place Fisher-Yates shuffle using cryptographically secure randomness.
+ * @param {string[]} items
+ * @returns {string[]}
+ */
+function secureShuffle(items) {
+  const result = items.slice();
+  for (let i = result.length - 1; i > 0; i -= 1) {
+    const swapIndex = getSecureRandomInt(i + 1);
+    const temp = result[i];
+    result[i] = result[swapIndex];
+    result[swapIndex] = temp;
+  }
+  return result;
 }
 
-// =========================================================
-// Theme Management
-// =========================================================
-function initTheme() {
-    const savedTheme = localStorage.getItem('securepass_theme') || 'light';
-    document.documentElement.setAttribute('data-theme', savedTheme);
-    updateThemeIcon(savedTheme);
-}
+/**
+ * Builds filtered character arrays for each enabled category.
+ * @param {object} options
+ * @returns {{ activeCategories: Array<{ name: string, chars: string[] }>, error?: string }}
+ */
+function buildCategorySets(options) {
+  const selectedKeys = [];
+  if (options.includeUppercase) selectedKeys.push("uppercase");
+  if (options.includeLowercase) selectedKeys.push("lowercase");
+  if (options.includeNumbers) selectedKeys.push("numbers");
+  if (options.includeSymbols) selectedKeys.push("symbols");
 
-function toggleTheme() {
-    const current = document.documentElement.getAttribute('data-theme') || 'light';
-    const next = current === 'light' ? 'dark' : 'light';
-    document.documentElement.setAttribute('data-theme', next);
-    localStorage.setItem('securepass_theme', next);
-    updateThemeIcon(next);
-}
+  if (selectedKeys.length === 0) {
+    return {
+      activeCategories: [],
+      error: "Please select at least one character category.",
+    };
+  }
 
-function updateThemeIcon(theme) {
-    const themeBtn = document.getElementById('themeToggle');
-    if (!themeBtn) return;
-    const icon = themeBtn.querySelector('i');
-    if (theme === 'dark') {
-        icon.className = 'fas fa-sun';
-    } else {
-        icon.className = 'fas fa-moon';
-    }
-}
-
-// =========================================================
-// Sliders Synchronization
-// =========================================================
-function initSliders() {
-    const sliders = [
-        { input: 'passwordLength', label: 'lengthValue' },
-        { input: 'passphraseWords', label: 'passphraseWordsVal' },
-        { input: 'pinLength', label: 'pinLengthVal' },
-        { input: 'pronounceLength', label: 'pronounceLengthVal' }
-    ];
-
-    sliders.forEach(s => {
-        const inputEl = document.getElementById(s.input);
-        const labelEl = document.getElementById(s.label);
-        if (inputEl && labelEl) {
-            inputEl.addEventListener('input', () => {
-                labelEl.textContent = inputEl.value;
-            });
-        }
+  const activeCategories = [];
+  for (const key of selectedKeys) {
+    const filteredChars = CHAR_SETS[key].split("").filter((char) => {
+      if (options.excludeSimilar && SIMILAR_CHARS.has(char)) {
+        return false;
+      }
+      if (options.excludeAmbiguous && AMBIGUOUS_CHARS.has(char)) {
+        return false;
+      }
+      return true;
     });
-}
 
-// =========================================================
-// Special Character Set Retrieval
-// =========================================================
-function getSpecialChars() {
-    const selector = document.getElementById('specialCharSet');
-    const customInput = document.getElementById('customSpecialChars');
-    if (!selector) return '!@#$%^&*()_+-=[]{}|;:,.<>?';
-
-    switch (selector.value) {
-        case 'common':
-            return '@#$%&*-+=';
-        case 'programming':
-            return '{}[]()<>=+-_/\\~';
-        case 'minimal':
-            return '@#.-_';
-        case 'custom':
-            return (customInput && customInput.value) ? customInput.value : '!@#$%_';
-        default:
-            return '!@#$%^&*()_+-=[]{}|;:,.<>?';
-    }
-}
-
-// =========================================================
-// Core Password Generator Router
-// =========================================================
-function generatePassword() {
-    const configError = document.getElementById('configError');
-    if (configError) configError.classList.remove('show');
-
-    let password = '';
-
-    switch (currentGeneratorMode) {
-        case 'passphrase':
-            password = generateMemorablePassphrase();
-            break;
-        case 'pin':
-            password = generateNumericPin();
-            break;
-        case 'pronounceable':
-            password = generatePronounceablePassword();
-            break;
-        case 'random':
-        default:
-            password = generateRandomComplexPassword();
-            break;
+    if (filteredChars.length === 0) {
+      return {
+        activeCategories: [],
+        error: `No characters remain in the ${key} category with your current exclusion settings.`,
+      };
     }
 
-    if (!password) return;
+    activeCategories.push({ name: key, chars: filteredChars });
+  }
 
-    displayGeneratedPassword(password);
-    updatePasswordStats(password);
-    updateStrengthAnalysis(password);
-    addToHistory(password);
+  return { activeCategories };
 }
 
-// 1. Random Complex Mode Engine
-function generateRandomComplexPassword() {
-    const lengthEl = document.getElementById('passwordLength');
-    const length = lengthEl ? parseInt(lengthEl.value) : 20;
+/**
+ * Generates a password using Web Crypto API randomness and validates all constraints.
+ * @param {object} options
+ * @returns {{ password?: string, error?: string }}
+ */
+function generatePasswordFromOptions(options) {
+  const length = Number(options.length);
+  if (
+    !Number.isInteger(length) ||
+    length < MIN_PASSWORD_LENGTH ||
+    length > MAX_PASSWORD_LENGTH
+  ) {
+    return {
+      error: `Password length must be a whole number between ${MIN_PASSWORD_LENGTH} and ${MAX_PASSWORD_LENGTH}.`,
+    };
+  }
 
-    const useUpper = document.getElementById('includeUppercase')?.checked ?? true;
-    const useLower = document.getElementById('includeLowercase')?.checked ?? true;
-    const useNumbers = document.getElementById('includeNumbers')?.checked ?? true;
-    const useSpecial = document.getElementById('includeSpecial')?.checked ?? true;
+  const { activeCategories, error } = buildCategorySets(options);
+  if (error) {
+    return { error };
+  }
 
-    const avoidSimilar = document.getElementById('avoidSimilar')?.checked ?? false;
-    const excludeDuplicates = document.getElementById('excludeDuplicates')?.checked ?? false;
-    const excludeSequential = document.getElementById('excludeSequential')?.checked ?? false;
-    const excludeRepeating = document.getElementById('excludeRepeating')?.checked ?? false;
+  if (options.requireAllCategories && length < activeCategories.length) {
+    return {
+      error: "Password length must be at least equal to the number of selected categories.",
+    };
+  }
 
-    const configError = document.getElementById('configError');
-
-    if (!useUpper && !useLower && !useNumbers && !useSpecial) {
-        if (configError) {
-            configError.textContent = 'Please select at least one character type (Uppercase, Lowercase, Numbers, or Symbols).';
-            configError.classList.add('show');
-        }
-        return '';
+  const combinedSet = new Set();
+  for (const category of activeCategories) {
+    for (const char of category.chars) {
+      combinedSet.add(char);
     }
+  }
+  const combinedPool = Array.from(combinedSet);
 
-    let upperSet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    let lowerSet = 'abcdefghijklmnopqrstuvwxyz';
-    let numberSet = '0123456789';
-    let specialSet = getSpecialChars();
+  if (options.avoidRepeated && length > combinedPool.length) {
+    return {
+      error: `Cannot avoid repeated characters: only ${combinedPool.length} unique characters are available for a length of ${length}.`,
+    };
+  }
 
-    if (avoidSimilar) {
-        upperSet = upperSet.replace(/[OI]/g, '');
-        lowerSet = lowerSet.replace(/[il]/g, '');
-        numberSet = numberSet.replace(/[01]/g, '');
-        specialSet = specialSet.replace(/[|]/g, '');
-    }
+  const availablePool = combinedPool.slice();
+  const availableSet = new Set(availablePool);
+  const chosenChars = [];
 
-    let combinedCharset = '';
-    const activeSets = [];
+  if (options.requireAllCategories) {
+    for (const category of activeCategories) {
+      const candidates = options.avoidRepeated
+        ? category.chars.filter((char) => availableSet.has(char))
+        : category.chars;
 
-    if (useUpper && upperSet.length) { combinedCharset += upperSet; activeSets.push(upperSet); }
-    if (useLower && lowerSet.length) { combinedCharset += lowerSet; activeSets.push(lowerSet); }
-    if (useNumbers && numberSet.length) { combinedCharset += numberSet; activeSets.push(numberSet); }
-    if (useSpecial && specialSet.length) { combinedCharset += specialSet; activeSets.push(specialSet); }
-
-    if (combinedCharset.length === 0) {
-        if (configError) {
-            configError.textContent = 'No available characters with current exclusion filters. Please adjust settings.';
-            configError.classList.add('show');
-        }
-        return '';
-    }
-
-    if (excludeDuplicates && length > combinedCharset.length) {
-        if (configError) {
-            configError.textContent = `Unique characters constraint requires length \u2264 ${combinedCharset.length} (Current: ${length}).`;
-            configError.classList.add('show');
-        }
-        return '';
-    }
-
-    let password = '';
-    let attempts = 0;
-    const maxAttempts = 200;
-
-    while (attempts < maxAttempts) {
-        attempts++;
-        password = '';
-
-        const guaranteed = [];
-        activeSets.forEach(set => {
-            guaranteed.push(getSecureRandomChar(set));
-        });
-
-        for (let i = guaranteed.length; i < length; i++) {
-            guaranteed.push(getSecureRandomChar(combinedCharset));
-        }
-
-        // Cryptographic Fisher-Yates Shuffle
-        for (let i = guaranteed.length - 1; i > 0; i--) {
-            const j = getSecureRandomInt(i + 1);
-            [guaranteed[i], guaranteed[j]] = [guaranteed[j], guaranteed[i]];
-        }
-
-        password = guaranteed.join('');
-
-        if (excludeDuplicates && hasDuplicates(password)) continue;
-        if (excludeSequential && hasSequentialChars(password)) continue;
-        if (excludeRepeating && hasRepeatingChars(password)) continue;
-
-        break;
-    }
-
-    return password;
-}
-
-// 2. Memorable Passphrase Mode Engine (Diceware / xkcd)
-function generateMemorablePassphrase() {
-    const wordsSlider = document.getElementById('passphraseWords');
-    const count = wordsSlider ? parseInt(wordsSlider.value) : 4;
-    const separatorType = document.getElementById('passphraseSeparator')?.value || 'hyphen';
-    const capitalize = document.getElementById('passphraseCapitalize')?.checked ?? true;
-    const includeNumber = document.getElementById('passphraseIncludeNumber')?.checked ?? true;
-
-    let sep = '-';
-    if (separatorType === 'underscore') sep = '_';
-    else if (separatorType === 'dot') sep = '.';
-    else if (separatorType === 'space') sep = ' ';
-    else if (separatorType === 'none') sep = '';
-
-    const selectedWords = [];
-    const usedIndices = new Set();
-
-    for (let i = 0; i < count; i++) {
-        let index;
-        do {
-            index = getSecureRandomInt(WORDLIST.length);
-        } while (usedIndices.has(index) && usedIndices.size < WORDLIST.length);
-        
-        usedIndices.add(index);
-        let word = WORDLIST[index];
-        if (capitalize) {
-            word = word.charAt(0).toUpperCase() + word.slice(1);
-        }
-        selectedWords.push(word);
-    }
-
-    let result = selectedWords.join(sep);
-    if (includeNumber) {
-        const randomNum = getSecureRandomInt(90) + 10;
-        result += (sep ? sep : '') + randomNum;
-    }
-
-    return result;
-}
-
-// 3. Numeric PIN Engine
-function generateNumericPin() {
-    const pinSlider = document.getElementById('pinLength');
-    const length = pinSlider ? parseInt(pinSlider.value) : 6;
-    const noDupes = document.getElementById('pinNoDuplicates')?.checked ?? false;
-    const noSeq = document.getElementById('pinNoSequences')?.checked ?? true;
-
-    const digits = '0123456789';
-    let pin = '';
-    let attempts = 0;
-
-    while (attempts < 100) {
-        attempts++;
-        pin = '';
-        for (let i = 0; i < length; i++) {
-            pin += digits[getSecureRandomInt(10)];
-        }
-
-        if (noDupes) {
-            let hasConsecutive = false;
-            for (let i = 0; i < pin.length - 1; i++) {
-                if (pin[i] === pin[i+1]) { hasConsecutive = true; break; }
-            }
-            if (hasConsecutive) continue;
-        }
-
-        if (noSeq && hasSequentialChars(pin)) continue;
-
-        break;
-    }
-
-    return pin;
-}
-
-// 4. Pronounceable Password Engine
-function generatePronounceablePassword() {
-    const lengthSlider = document.getElementById('pronounceLength');
-    const length = lengthSlider ? parseInt(lengthSlider.value) : 14;
-    const useUpper = document.getElementById('pronounceUppercase')?.checked ?? true;
-    const useNums = document.getElementById('pronounceNumbers')?.checked ?? true;
-
-    const vowels = 'aeiou';
-    const consonants = 'bcdfghjklmnprstvwxyz';
-
-    let result = '';
-    let isVowel = getSecureRandomInt(2) === 0;
-
-    for (let i = 0; i < length; i++) {
-        if (useNums && i > 0 && i % 4 === 0 && getSecureRandomInt(2) === 0) {
-            result += getSecureRandomInt(10);
-            continue;
-        }
-
-        let char = isVowel ? getSecureRandomChar(vowels) : getSecureRandomChar(consonants);
-        if (useUpper && (i === 0 || (i % 3 === 0 && getSecureRandomInt(2) === 0))) {
-            char = char.toUpperCase();
-        }
-        result += char;
-        isVowel = !isVowel;
-    }
-
-    return result.slice(0, length);
-}
-
-// Helpers
-function hasDuplicates(str) {
-    return new Set(str).size < str.length;
-}
-
-function hasSequentialChars(str) {
-    const seqs = [
-        'abc', 'bcd', 'cde', 'def', 'efg', 'fgh', 'ghi', 'hij', 'ijk', 'jkl', 'klm', 'lmn', 'mno', 'nop', 'opq', 'pqr', 'qrs', 'rst', 'stu', 'tuv', 'uvw', 'vwx', 'wxy', 'xyz',
-        '012', '123', '234', '345', '456', '567', '678', '789',
-        '987', '876', '765', '654', '543', '432', '321', '210',
-        'zyx', 'yxw', 'xwv', 'wvu', 'vut', 'uts', 'tsr', 'srq', 'rqp', 'qpo', 'pon', 'onm', 'nml', 'mlk', 'lkj', 'kji', 'jih', 'ihg', 'hgf', 'gfe', 'fed', 'edc', 'dcb', 'cba'
-    ];
-    const lower = str.toLowerCase();
-    return seqs.some(seq => lower.includes(seq));
-}
-
-function hasRepeatingChars(str) {
-    for (let i = 0; i < str.length - 2; i++) {
-        if (str[i] === str[i + 1] && str[i + 1] === str[i + 2]) return true;
-    }
-    return false;
-}
-
-function hasKeyboardPattern(str) {
-    const patterns = ['qwerty', 'asdfgh', 'zxcvbn', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm', '1qaz', '2wsx', '3edc', '4rfv', '5tgb', '6yhn', '7ujm'];
-    const lower = str.toLowerCase();
-    return patterns.some(p => lower.includes(p));
-}
-
-function isCommonPassword(str) {
-    const common = [
-        'password', '123456', '12345678', 'qwerty', 'abc123', 'monkey', 'master', 'dragon',
-        '111111', 'baseball', 'iloveyou', 'trustno1', 'sunshine', 'princess', 'admin', 'welcome',
-        'shadow', 'ashley', 'football', 'jesus', 'michael', 'ninja', 'mustang', 'password1',
-        'letmein', 'access', 'default', 'secret', 'superman', 'starwars', 'pass1234', 'root123'
-    ];
-    return common.includes(str.toLowerCase());
-}
-
-// =========================================================
-// 1Password Style Color-Coded Syntax Formatter
-// =========================================================
-function formatColorCodedPassword(password, isMasked = false) {
-    if (!password) return '<span class="char-low">Click Refresh to generate password</span>';
-    if (isMasked) {
-        return `<span class="char-low">${'•'.repeat(password.length)}</span>`;
-    }
-
-    return password.split('').map(char => {
-        if (/[0-9]/.test(char)) {
-            return `<span class="char-num">${escapeHtml(char)}</span>`;
-        } else if (/[A-Z]/.test(char)) {
-            return `<span class="char-up">${escapeHtml(char)}</span>`;
-        } else if (/[a-z]/.test(char)) {
-            return `<span class="char-low">${escapeHtml(char)}</span>`;
-        } else {
-            return `<span class="char-sym">${escapeHtml(char)}</span>`;
-        }
-    }).join('');
-}
-
-function displayGeneratedPassword(password) {
-    const input = document.getElementById('generatedPassword');
-    const formattedView = document.getElementById('formattedPasswordView');
-    
-    if (input) input.value = password;
-    if (formattedView) formattedView.innerHTML = formatColorCodedPassword(password, isPasswordMasked);
-}
-
-function toggleMaskGeneratedPassword() {
-    isPasswordMasked = !isPasswordMasked;
-    const input = document.getElementById('generatedPassword');
-    const toggleBtn = document.getElementById('togglePassword');
-    const formattedView = document.getElementById('formattedPasswordView');
-
-    if (input && formattedView) {
-        formattedView.innerHTML = formatColorCodedPassword(input.value, isPasswordMasked);
-    }
-    if (toggleBtn) {
-        toggleBtn.innerHTML = isPasswordMasked ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
-    }
-}
-
-function toggleAuditPasswordVisibility() {
-    const input = document.getElementById('checkPassword');
-    const toggleBtn = document.getElementById('toggleCheckPassword');
-    if (!input || !toggleBtn) return;
-
-    if (input.type === 'password') {
-        input.type = 'text';
-        toggleBtn.innerHTML = '<i class="fas fa-eye-slash"></i>';
-    } else {
-        input.type = 'password';
-        toggleBtn.innerHTML = '<i class="fas fa-eye"></i>';
-    }
-}
-
-// Copy to Clipboard
-function copyPasswordToClipboard(text) {
-    if (!text) {
-        showToast('No password available to copy', 'error');
-        return;
-    }
-
-    navigator.clipboard.writeText(text).then(() => {
-        showToast('✓ Password copied to clipboard');
-    }).catch(() => {
-        showToast('Failed to copy to clipboard', 'error');
-    });
-}
-
-// Download Password as File
-function downloadPasswordAsFile(password) {
-    if (!password) {
-        showToast('No password to download', 'error');
-        return;
-    }
-
-    const content = `=======================================================\nSecurePass Generated Password\nGenerated: ${new Date().toUTCString()}\n=======================================================\nPassword: ${password}\n=======================================================\nKeep this file secure and delete when no longer needed.\n`;
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `securepass_${Date.now()}.txt`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    showToast('Password file downloaded');
-}
-
-// Toast Popup
-function showToast(message, type = 'success') {
-    const toast = document.getElementById('toast');
-    const toastMsg = document.getElementById('toastMessage');
-    const iconWrap = document.getElementById('toastIconWrap');
-    if (!toast || !toastMsg) return;
-
-    toastMsg.textContent = message;
-    if (type === 'error') {
-        toast.classList.add('toast-error');
-        if (iconWrap) iconWrap.innerHTML = '<i class="fas fa-circle-exclamation"></i>';
-    } else {
-        toast.classList.remove('toast-error');
-        if (iconWrap) iconWrap.innerHTML = '<i class="fas fa-circle-check"></i>';
-    }
-
-    toast.classList.add('show');
-    clearTimeout(toast._timeout);
-    toast._timeout = setTimeout(() => {
-        toast.classList.remove('show');
-    }, 3200);
-}
-
-// =========================================================
-// Cryptographic Statistics & Entropy Engine
-// =========================================================
-function calculatePasswordStats(password) {
-    if (!password) {
+      if (candidates.length === 0) {
         return {
-            length: 0, uppercase: 0, lowercase: 0, numbers: 0, special: 0,
-            unique: 0, entropy: 0, crackTime: '-'
+          error: "Unable to satisfy all required categories without repeating characters.",
         };
+      }
+
+      const pickedChar = candidates[getSecureRandomInt(candidates.length)];
+      chosenChars.push(pickedChar);
+
+      if (options.avoidRepeated) {
+        availableSet.delete(pickedChar);
+        const poolIndex = availablePool.indexOf(pickedChar);
+        if (poolIndex !== -1) {
+          availablePool.splice(poolIndex, 1);
+        }
+      }
     }
+  }
 
-    const length = password.length;
-    const uppercase = (password.match(/[A-Z]/g) || []).length;
-    const lowercase = (password.match(/[a-z]/g) || []).length;
-    const numbers = (password.match(/[0-9]/g) || []).length;
-    const special = (password.match(/[^A-Za-z0-9]/g) || []).length;
-    const unique = new Set(password).size;
-
-    let charsetSize = 0;
-    if (uppercase > 0) charsetSize += 26;
-    if (lowercase > 0) charsetSize += 26;
-    if (numbers > 0) charsetSize += 10;
-    if (special > 0) charsetSize += 33;
-
-    let entropy = 0;
-    if (currentGeneratorMode === 'passphrase' && (password.includes('-') || password.includes('_') || password.includes(' '))) {
-        const words = password.split(/[-_.\s]/).filter(w => w.length > 1);
-        entropy = Math.floor(words.length * Math.log2(WORDLIST.length || 600));
-        if (/[0-9]/.test(password)) entropy += 7;
+  while (chosenChars.length < length) {
+    if (options.avoidRepeated) {
+      const idx = getSecureRandomInt(availablePool.length);
+      const pickedChar = availablePool[idx];
+      chosenChars.push(pickedChar);
+      availablePool.splice(idx, 1);
     } else {
-        entropy = Math.floor(length * Math.log2(charsetSize || 1));
+      const idx = getSecureRandomInt(combinedPool.length);
+      chosenChars.push(combinedPool[idx]);
     }
+  }
 
-    const crackTime = calculateCrackTime(entropy, 10000000000);
+  const shuffledChars = secureShuffle(chosenChars);
+  const password = shuffledChars.join("");
+
+  if (!validateGeneratedPassword(password, length, activeCategories, options)) {
+    throw new Error("Generated password failed validation checks.");
+  }
+
+  return { password };
+}
+
+/**
+ * Verifies the final generated password meets every requested constraint.
+ * @param {string} password
+ * @param {number} expectedLength
+ * @param {Array<{ name: string, chars: string[] }>} activeCategories
+ * @param {object} options
+ * @returns {boolean}
+ */
+function validateGeneratedPassword(password, expectedLength, activeCategories, options) {
+  if (typeof password !== "string" || password.length !== expectedLength) {
+    return false;
+  }
+
+  const chars = password.split("");
+
+  if (options.avoidRepeated && new Set(chars).size !== chars.length) {
+    return false;
+  }
+
+  if (options.excludeSimilar && chars.some((char) => SIMILAR_CHARS.has(char))) {
+    return false;
+  }
+
+  if (options.excludeAmbiguous && chars.some((char) => AMBIGUOUS_CHARS.has(char))) {
+    return false;
+  }
+
+  if (options.requireAllCategories) {
+    for (const category of activeCategories) {
+      const allowedSet = new Set(category.chars);
+      if (!chars.some((char) => allowedSet.has(char))) {
+        return false;
+      }
+    }
+  }
+
+  return true;
+}
+
+/**
+ * Counts character categories present in a password string.
+ * @param {string} password
+ * @returns {{ length: number, uppercase: number, lowercase: number, numbers: number, symbols: number, categories: number }}
+ */
+function getPasswordDetails(password) {
+  if (!password) {
+    return {
+      length: 0,
+      uppercase: 0,
+      lowercase: 0,
+      numbers: 0,
+      symbols: 0,
+      categories: 0,
+    };
+  }
+
+  let uppercase = 0;
+  let lowercase = 0;
+  let numbers = 0;
+  let symbols = 0;
+
+  for (const char of password) {
+    if (CHAR_SETS.uppercase.includes(char)) {
+      uppercase += 1;
+    } else if (CHAR_SETS.lowercase.includes(char)) {
+      lowercase += 1;
+    } else if (CHAR_SETS.numbers.includes(char)) {
+      numbers += 1;
+    } else if (CHAR_SETS.symbols.includes(char)) {
+      symbols += 1;
+    }
+  }
+
+  const categories = [uppercase, lowercase, numbers, symbols].filter((count) => count > 0).length;
+
+  return {
+    length: password.length,
+    uppercase,
+    lowercase,
+    numbers,
+    symbols,
+    categories,
+  };
+}
+
+/**
+ * Initializes the Module 2 Password Generator UI and event handlers.
+ */
+function initPasswordGenerator() {
+  const outputInput = document.getElementById("generated-password");
+  const toggleVisibilityBtn = document.getElementById("toggle-generated-visibility");
+  const copyBtn = document.getElementById("copy-password");
+  const regenerateBtn = document.getElementById("regenerate-password");
+  const clearBtn = document.getElementById("clear-generated");
+  const generateBtn = document.getElementById("generate-password-btn");
+
+  const lengthRange = document.getElementById("password-length-range");
+  const lengthNumber = document.getElementById("password-length-number");
+
+  const uppercaseCheckbox = document.getElementById("include-uppercase");
+  const lowercaseCheckbox = document.getElementById("include-lowercase");
+  const numbersCheckbox = document.getElementById("include-numbers");
+  const symbolsCheckbox = document.getElementById("include-symbols");
+
+  const excludeSimilarCheckbox = document.getElementById("exclude-similar");
+  const avoidRepeatedCheckbox = document.getElementById("avoid-repeated");
+  const excludeAmbiguousCheckbox = document.getElementById("exclude-ambiguous");
+  const requireAllCheckbox = document.getElementById("require-all-categories");
+
+  const statusEl = document.getElementById("generator-status");
+  const errorEl = document.getElementById("generator-error");
+
+  const detailLengthEl = document.getElementById("detail-length");
+  const detailUppercaseEl = document.getElementById("detail-uppercase");
+  const detailLowercaseEl = document.getElementById("detail-lowercase");
+  const detailNumbersEl = document.getElementById("detail-numbers");
+  const detailSymbolsEl = document.getElementById("detail-symbols");
+  const detailCategoriesEl = document.getElementById("detail-categories");
+
+  if (!outputInput || !generateBtn || !lengthRange || !lengthNumber) {
+    return;
+  }
+
+  let statusTimerId = null;
+
+  function setStatus(message) {
+    if (statusTimerId) {
+      clearTimeout(statusTimerId);
+      statusTimerId = null;
+    }
+    if (statusEl) {
+      statusEl.textContent = message;
+    }
+    if (message) {
+      statusTimerId = setTimeout(() => {
+        if (statusEl) {
+          statusEl.textContent = "";
+        }
+        statusTimerId = null;
+      }, 2500);
+    }
+  }
+
+  function setError(message) {
+    if (errorEl) {
+      errorEl.textContent = message;
+    }
+  }
+
+  function updateDetailsUI(password) {
+    const details = getPasswordDetails(password);
+    if (detailLengthEl) detailLengthEl.textContent = String(details.length);
+    if (detailUppercaseEl) detailUppercaseEl.textContent = String(details.uppercase);
+    if (detailLowercaseEl) detailLowercaseEl.textContent = String(details.lowercase);
+    if (detailNumbersEl) detailNumbersEl.textContent = String(details.numbers);
+    if (detailSymbolsEl) detailSymbolsEl.textContent = String(details.symbols);
+    if (detailCategoriesEl) detailCategoriesEl.textContent = String(details.categories);
+  }
+
+  function readOptions() {
+    const rawLength = lengthNumber.value.trim();
+    const parsedLength = rawLength === "" ? NaN : Number(rawLength);
 
     return {
-        length, uppercase, lowercase, numbers, special, unique, entropy, crackTime
+      length: parsedLength,
+      includeUppercase: Boolean(uppercaseCheckbox && uppercaseCheckbox.checked),
+      includeLowercase: Boolean(lowercaseCheckbox && lowercaseCheckbox.checked),
+      includeNumbers: Boolean(numbersCheckbox && numbersCheckbox.checked),
+      includeSymbols: Boolean(symbolsCheckbox && symbolsCheckbox.checked),
+      excludeSimilar: Boolean(excludeSimilarCheckbox && excludeSimilarCheckbox.checked),
+      avoidRepeated: Boolean(avoidRepeatedCheckbox && avoidRepeatedCheckbox.checked),
+      excludeAmbiguous: Boolean(excludeAmbiguousCheckbox && excludeAmbiguousCheckbox.checked),
+      requireAllCategories: Boolean(requireAllCheckbox && requireAllCheckbox.checked),
     };
+  }
+
+  function handleGenerate() {
+    setStatus("");
+    setError("");
+
+    try {
+      const result = generatePasswordFromOptions(readOptions());
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
+
+      outputInput.value = result.password;
+      updateDetailsUI(result.password);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "An error occurred while generating the password.");
+    }
+  }
+
+  // Keep range slider and number input synchronized.
+  lengthRange.addEventListener("input", () => {
+    lengthNumber.value = lengthRange.value;
+    setError("");
+  });
+
+  lengthNumber.addEventListener("input", () => {
+    const value = Number(lengthNumber.value);
+    if (
+      Number.isInteger(value) &&
+      value >= MIN_PASSWORD_LENGTH &&
+      value <= MAX_PASSWORD_LENGTH
+    ) {
+      lengthRange.value = String(value);
+      setError("");
+    }
+  });
+
+  generateBtn.addEventListener("click", handleGenerate);
+
+  if (regenerateBtn) {
+    regenerateBtn.addEventListener("click", handleGenerate);
+  }
+
+  if (toggleVisibilityBtn) {
+    toggleVisibilityBtn.addEventListener("click", () => {
+      const isHidden = outputInput.type === "password";
+      outputInput.type = isHidden ? "text" : "password";
+      toggleVisibilityBtn.textContent = isHidden ? "Hide" : "Show";
+      toggleVisibilityBtn.setAttribute("aria-pressed", String(!isHidden));
+      toggleVisibilityBtn.setAttribute(
+        "aria-label",
+        isHidden ? "Hide generated password" : "Show generated password"
+      );
+    });
+  }
+
+  if (copyBtn) {
+    copyBtn.addEventListener("click", async () => {
+      setError("");
+      setStatus("");
+
+      const password = outputInput.value;
+      if (!password) {
+        setError("Generate a password first before copying.");
+        return;
+      }
+
+      if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+        setError("Clipboard access is unavailable. Please select and copy the password manually.");
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(password);
+        setStatus("Password copied to clipboard.");
+      } catch {
+        setError("Unable to copy password to clipboard. Please copy it manually.");
+      }
+    });
+  }
+
+  if (clearBtn) {
+    clearBtn.addEventListener("click", () => {
+      outputInput.value = "";
+      outputInput.type = "text";
+      if (toggleVisibilityBtn) {
+        toggleVisibilityBtn.textContent = "Hide";
+        toggleVisibilityBtn.setAttribute("aria-pressed", "false");
+        toggleVisibilityBtn.setAttribute("aria-label", "Hide generated password");
+      }
+      updateDetailsUI("");
+      setStatus("");
+      setError("");
+    });
+  }
 }
 
-function calculateCrackTime(entropy, guessesPerSecond = 10000000000) {
-    if (entropy <= 0) return 'Instant';
-    const combinations = Math.pow(2, entropy);
-    const seconds = combinations / (2 * guessesPerSecond);
 
-    if (seconds < 0.001) return 'Instant';
-    if (seconds < 1) return 'Less than a second';
-    if (seconds < 60) return `${Math.round(seconds)} seconds`;
-    if (seconds < 3600) return `${Math.round(seconds / 60)} minutes`;
-    if (seconds < 86400) return `${Math.round(seconds / 3600)} hours`;
-    if (seconds < 2592000) return `${Math.round(seconds / 86400)} days`;
-    if (seconds < 31536000) return `${Math.round(seconds / 2592000)} months`;
-    if (seconds < 315360000) return `${Math.round(seconds / 31536000)} years`;
-    if (seconds < 31536000000) return `${Math.round(seconds / 31536000)} years`;
-    if (seconds < 31536000000000) return `${(seconds / 31536000000).toFixed(1)} thousand years`;
-    if (seconds < 31536000000000000) return `${(seconds / 31536000000000).toFixed(1)} million years`;
-    return 'Trillions of centuries';
+const COMMON_PASSWORDS = new Set([
+  "123456",
+  "1234567",
+  "12345678",
+  "123456789",
+  "1234567890",
+  "000000",
+  "111111",
+  "123123",
+  "654321",
+  "password",
+  "passw0rd",
+  "password1",
+  "password123",
+  "qwerty",
+  "qwerty123",
+  "qwertyuiop",
+  "asdfghjkl",
+  "zxcvbnm",
+  "1qaz2wsx",
+  "qazwsx",
+  "abc123",
+  "letmein",
+  "welcome",
+  "admin",
+  "administrator",
+  "iloveyou",
+  "monkey",
+  "dragon",
+  "sunshine",
+  "princess",
+  "master",
+  "shadow",
+  "trustno1",
+  "football",
+  "baseball",
+  "soccer",
+  "hockey",
+  "superman",
+  "batman",
+  "starwars",
+  "pokemon",
+  "matrix",
+  "michael",
+  "ashley",
+  "charlie",
+  "daniel",
+  "bailey",
+  "jordan",
+  "hunter",
+  "buster",
+  "ranger",
+  "killer",
+  "login",
+  "user",
+  "guest",
+  "test",
+  "secret",
+  "default",
+  "changeme",
+  "freedom",
+  "whatever",
+  "summer",
+  "winter",
+  "spring",
+  "autumn",
+  "flower",
+  "cookie",
+  "muffin",
+  "cheese",
+  "pepper",
+  "ginger",
+  "computer",
+  "internet",
+  "security",
+]);
+
+const KEYBOARD_SEQUENCES = [
+  "qwertyuiop",
+  "asdfghjkl",
+  "zxcvbnm",
+  "1234567890",
+  "qazwsxedcrfvtgbyhnujmikolp",
+];
+
+const LEET_MAP = {
+  "@": "a",
+  "4": "a",
+  "0": "o",
+  "1": "i",
+  "!": "i",
+  "3": "e",
+  "$": "s",
+  "5": "s",
+  "7": "t",
+  "+": "t",
+};
+
+/**
+ * Normalizes basic leetspeak substitutions for dictionary pattern matching.
+ * @param {string} value
+ * @returns {string}
+ */
+function normalizeLeetspeak(value) {
+  return value
+    .toLowerCase()
+    .split("")
+    .map((char) => LEET_MAP[char] || char)
+    .join("");
 }
 
-function calculateStrengthScore(password) {
-    if (!password) return 0;
+/**
+ * Checks whether the password matches or embeds a common password/dictionary word.
+ * @param {string} password
+ * @returns {{ exactCommon: boolean, containsCommon: boolean, matchedWord: string | null, coverageRatio: number }}
+ */
+function detectCommonPasswordPatterns(password) {
+  const lower = password.toLowerCase();
+  const normalized = normalizeLeetspeak(password);
 
-    let score = 0;
-    const len = password.length;
+  if (COMMON_PASSWORDS.has(lower) || COMMON_PASSWORDS.has(normalized)) {
+    return {
+      exactCommon: true,
+      containsCommon: true,
+      matchedWord: lower,
+      coverageRatio: 1,
+    };
+  }
 
-    if (len >= 8) score += 10;
-    if (len >= 12) score += 10;
-    if (len >= 16) score += 10;
-    if (len >= 20) score += 5;
+  let longestMatch = "";
+  for (const word of COMMON_PASSWORDS) {
+    if (word.length < 4) continue;
+    if (lower.includes(word) || normalized.includes(word)) {
+      if (word.length > longestMatch.length) {
+        longestMatch = word;
+      }
+    }
+  }
 
-    const hasUpper = /[A-Z]/.test(password);
-    const hasLower = /[a-z]/.test(password);
-    const hasNumber = /[0-9]/.test(password);
-    const hasSpecial = /[^A-Za-z0-9]/.test(password);
+  if (longestMatch) {
+    return {
+      exactCommon: false,
+      containsCommon: true,
+      matchedWord: longestMatch,
+      coverageRatio: longestMatch.length / password.length,
+    };
+  }
 
-    if (hasUpper) score += 7;
-    if (hasLower) score += 7;
-    if (hasNumber) score += 8;
-    if (hasSpecial) score += 8;
-
-    const stats = calculatePasswordStats(password);
-    if (stats.entropy >= 45) score += 10;
-    if (stats.entropy >= 65) score += 15;
-    if (stats.entropy >= 85) score += 10;
-
-    if (hasRepeatingChars(password)) score -= 10;
-    if (hasSequentialChars(password)) score -= 10;
-    if (hasKeyboardPattern(password)) score -= 15;
-    if (isCommonPassword(password)) score -= 40;
-
-    return Math.max(0, Math.min(100, Math.round(score)));
+  return {
+    exactCommon: false,
+    containsCommon: false,
+    matchedWord: null,
+    coverageRatio: 0,
+  };
 }
 
-function getStrengthLabel(score) {
-    if (score <= 20) return 'Too Weak';
-    if (score <= 40) return 'Weak';
-    if (score <= 60) return 'Medium';
-    if (score <= 80) return 'Strong';
-    return 'Very Strong';
+/**
+ * Detects runs of 3+ identical characters and repeated cyclic patterns (e.g., "abcabc").
+ * @param {string} password
+ * @returns {{ repeatedRuns: number, hasCyclicPattern: boolean }}
+ */
+function detectRepeatedPatterns(password) {
+  const runMatches = password.match(/(.)\1{2,}/g);
+  const repeatedRuns = runMatches ? runMatches.length : 0;
+
+  let hasCyclicPattern = false;
+  const len = password.length;
+  for (let chunkLen = 1; chunkLen <= Math.floor(len / 2); chunkLen += 1) {
+    if (len % chunkLen !== 0) continue;
+    const chunk = password.slice(0, chunkLen);
+    if (chunk.repeat(len / chunkLen) === password) {
+      hasCyclicPattern = true;
+      break;
+    }
+  }
+
+  return { repeatedRuns, hasCyclicPattern };
 }
 
-function getStrengthColor(score) {
-    if (score <= 20) return 'var(--danger-red)';
-    if (score <= 40) return '#F97316';
-    if (score <= 60) return 'var(--warning-amber)';
-    if (score <= 80) return 'var(--success-green)';
-    return 'var(--brand-blue)';
+/**
+ * Detects ascending or descending alphabetical or numeric sequences of length >= 3.
+ * @param {string} password
+ * @returns {number} Number of distinct sequence runs detected.
+ */
+function detectSequentialPatterns(password) {
+  const lower = password.toLowerCase();
+  let count = 0;
+  let i = 0;
+
+  while (i < lower.length - 2) {
+    const c1 = lower.charCodeAt(i);
+    const c2 = lower.charCodeAt(i + 1);
+    const c3 = lower.charCodeAt(i + 2);
+
+    const sameAlphaGroup =
+      c1 >= 97 && c1 <= 122 && c2 >= 97 && c2 <= 122 && c3 >= 97 && c3 <= 122;
+    const sameDigitGroup =
+      c1 >= 48 && c1 <= 57 && c2 >= 48 && c2 <= 57 && c3 >= 48 && c3 <= 57;
+
+    if (sameAlphaGroup || sameDigitGroup) {
+      const diff1 = c2 - c1;
+      const diff2 = c3 - c2;
+      if ((diff1 === 1 || diff1 === -1) && diff1 === diff2) {
+        count += 1;
+        let end = i + 2;
+        while (
+          end + 1 < lower.length &&
+          lower.charCodeAt(end + 1) - lower.charCodeAt(end) === diff1
+        ) {
+          const nextCode = lower.charCodeAt(end + 1);
+          const stillValid = sameAlphaGroup
+            ? nextCode >= 97 && nextCode <= 122
+            : nextCode >= 48 && nextCode <= 57;
+          if (!stillValid) break;
+          end += 1;
+        }
+        i = end + 1;
+        continue;
+      }
+    }
+
+    i += 1;
+  }
+
+  return count;
 }
 
-// Update Generator Section Stats
-function updatePasswordStats(password) {
-    const stats = calculatePasswordStats(password);
-    const entBadge = document.getElementById('outputEntropyBadge');
-    if (entBadge) entBadge.innerHTML = `Entropy: <span>${stats.entropy} Bits</span>`;
+/**
+ * Detects common QWERTY keyboard row/column walk patterns of length >= 4.
+ * @param {string} password
+ * @returns {number}
+ */
+function detectKeyboardPatterns(password) {
+  const lower = password.toLowerCase();
+  const seenMatches = new Set();
+
+  for (const row of KEYBOARD_SEQUENCES) {
+    const reversed = row.split("").reverse().join("");
+    for (const seq of [row, reversed]) {
+      for (let start = 0; start <= seq.length - 4; start += 1) {
+        const sub = seq.slice(start, start + 4);
+        if (lower.includes(sub)) {
+          seenMatches.add(sub);
+        }
+      }
+    }
+  }
+
+  return seenMatches.size;
 }
 
-function updateStrengthAnalysis(password) {
-    const score = calculateStrengthScore(password);
-    const scoreEl = document.getElementById('strengthScore');
-    const labelEl = document.getElementById('strengthLabel');
-    const progressEl = document.getElementById('progressBar');
+/**
+ * Detects predictable structure such as CapitalizedWord + digits/year + symbol.
+ * @param {string} password
+ * @returns {{ hasYearPattern: boolean, hasPredictableFormat: boolean }}
+ */
+function detectPredictableCombinations(password) {
+  const hasYearPattern = /(19\d{2}|20\d{2})/.test(password);
+  const hasPredictableFormat = /^[A-Z][a-z]{2,}\d{1,4}[!@#$%^&*()?._-]?$/.test(password);
+  return { hasYearPattern, hasPredictableFormat };
+}
 
-    if (scoreEl) scoreEl.textContent = score;
+/**
+ * Maps a numeric 0-100 score to the 5 application strength levels.
+ * @param {number} score
+ * @returns {{ level: string, label: string }}
+ */
+function classifyStrengthScore(score) {
+  if (score <= 20) return { level: "too-weak", label: "Too Weak" };
+  if (score <= 40) return { level: "weak", label: "Weak" };
+  if (score <= 60) return { level: "medium", label: "Medium" };
+  if (score <= 80) return { level: "strong", label: "Strong" };
+  return { level: "very-strong", label: "Very Strong" };
+}
+
+/**
+ * Evaluates a password locally using multi-factor heuristics (length, diversity,
+ * uniqueness, common passwords, repetitions, sequences, keyboard walks, and predictable formats).
+ * @param {string} password
+ * @returns {{
+ *   score: number,
+ *   level: string,
+ *   label: string,
+ *   assessment: string,
+ *   details: object
+ * }}
+ */
+function evaluatePasswordStrength(password) {
+  const length = password.length;
+  const uniqueCount = new Set(password.split("")).size;
+  const hasUpper = /[A-Z]/.test(password);
+  const hasLower = /[a-z]/.test(password);
+  const hasNumber = /[0-9]/.test(password);
+  const hasSymbol = /[^A-Za-z0-9]/.test(password);
+  const categoryCount = [hasUpper, hasLower, hasNumber, hasSymbol].filter(Boolean).length;
+
+  // 1. Length score (0-40)
+  let lengthScore = 0;
+  if (length < 6) {
+    lengthScore = length * 2;
+  } else if (length < 8) {
+    lengthScore = 12 + (length - 6) * 3;
+  } else if (length < 12) {
+    lengthScore = 18 + (length - 8) * 2.5;
+  } else if (length < 16) {
+    lengthScore = 28 + (length - 12) * 2;
+  } else if (length < 24) {
+    lengthScore = 36 + Math.min(4, (length - 16) * 0.5);
+  } else {
+    lengthScore = 40;
+  }
+
+  // 2. Character variety score (0-25)
+  let varietyScore = categoryCount * 5;
+  if (categoryCount >= 3 || (length >= 16 && categoryCount >= 2)) {
+    varietyScore += 5;
+  }
+  if (uniqueCount <= 3) {
+    varietyScore = Math.min(varietyScore, 4);
+  }
+
+  // 3. Uniqueness score (0-25)
+  const uniqueBase = Math.min(20, uniqueCount * 1.4);
+  const ratioBonus = length >= 8 ? Math.round((uniqueCount / length) * 5) : 0;
+  const uniquenessScore = Math.min(25, uniqueBase + ratioBonus);
+
+  // 4. Length milestone bonus (0-10)
+  let milestoneBonus = 0;
+  if (length >= 12 && uniqueCount >= 8) milestoneBonus += 5;
+  if (length >= 16 && uniqueCount >= 12) milestoneBonus += 5;
+
+  const baseTotal = lengthScore + varietyScore + uniquenessScore + milestoneBonus;
+  let score = baseTotal;
+
+  // 5. Pattern & predictability penalties
+  const commonCheck = detectCommonPasswordPatterns(password);
+  const repeatCheck = detectRepeatedPatterns(password);
+  const sequenceCount = detectSequentialPatterns(password);
+  const keyboardCount = detectKeyboardPatterns(password);
+  const predictableCheck = detectPredictableCombinations(password);
+
+  let penaltyTotal = 0;
+  if (commonCheck.exactCommon) {
+    penaltyTotal += 55;
+  } else if (commonCheck.containsCommon) {
+    penaltyTotal += commonCheck.coverageRatio >= 0.5 ? 35 : 15;
+  }
+
+  if (repeatCheck.repeatedRuns > 0) {
+    penaltyTotal += Math.min(25, repeatCheck.repeatedRuns * 10);
+  }
+  if (repeatCheck.hasCyclicPattern) {
+    penaltyTotal += 15;
+  }
+  if (sequenceCount > 0) {
+    penaltyTotal += Math.min(25, sequenceCount * 12);
+  }
+  if (keyboardCount > 0) {
+    penaltyTotal += Math.min(25, keyboardCount * 15);
+  }
+  if (predictableCheck.hasPredictableFormat) {
+    penaltyTotal += 15;
+  } else if (predictableCheck.hasYearPattern && length < 16) {
+    penaltyTotal += 10;
+  }
+
+  score -= penaltyTotal;
+
+  // 6. Caps for fundamental weaknesses
+  let capApplied = false;
+  const preCapScore = score;
+  if (commonCheck.exactCommon) {
+    score = Math.min(score, 15);
+  } else if (commonCheck.containsCommon && commonCheck.coverageRatio >= 0.5) {
+    score = Math.min(score, 40);
+  }
+
+  if (uniqueCount <= 2) {
+    score = Math.min(score, 15);
+  }
+  if (length < 6) {
+    score = Math.min(score, 20);
+  } else if (length < 8) {
+    score = Math.min(score, 35);
+  } else if (length < 10 && categoryCount === 1) {
+    score = Math.min(score, 30);
+  }
+  if (score < preCapScore) {
+    capApplied = true;
+  }
+
+  score = Math.max(0, Math.min(100, Math.round(score)));
+  const { level, label } = classifyStrengthScore(score);
+
+  const issueNotes = [];
+  if (commonCheck.exactCommon) {
+    issueNotes.push("it matches a widely known common password");
+  } else if (commonCheck.containsCommon) {
+    issueNotes.push("it includes a common word or password pattern");
+  }
+  if (length < 12) {
+    issueNotes.push("it is shorter than 12 characters");
+  }
+  if (repeatCheck.repeatedRuns > 0 || repeatCheck.hasCyclicPattern) {
+    issueNotes.push("it contains repeated characters or patterns");
+  }
+  if (sequenceCount > 0) {
+    issueNotes.push("it includes sequential characters");
+  }
+  if (keyboardCount > 0) {
+    issueNotes.push("it includes a predictable keyboard sequence");
+  }
+  if (predictableCheck.hasPredictableFormat) {
+    issueNotes.push("it follows a predictable word-and-number structure");
+  }
+  if (categoryCount < 3 && length < 16) {
+    issueNotes.push("it uses limited character variety");
+  }
+
+  let assessment = "";
+  if (issueNotes.length === 0) {
+    if (score >= 81) {
+      assessment =
+        "This password has strong length, high character uniqueness, and no obvious predictable patterns detected.";
+    } else {
+      assessment =
+        "This password shows solid length and variety without major predictable patterns, though extra length would make it stronger.";
+    }
+  } else {
+    const summaryList = issueNotes.slice(0, 2).join(" and ");
+    assessment = `Rated ${label} because ${summaryList}.`;
+  }
+
+  return {
+    score,
+    level,
+    label,
+    assessment,
+    details: {
+      length,
+      uniqueCount,
+      hasUpper,
+      hasLower,
+      hasNumber,
+      hasSymbol,
+      categoryCount,
+      commonCheck,
+      repeatCheck,
+      sequenceCount,
+      keyboardCount,
+      predictableCheck,
+      scoreBreakdown: {
+        lengthScore: Math.round(lengthScore),
+        varietyScore: Math.round(varietyScore),
+        uniquenessScore: Math.round(uniquenessScore),
+        milestoneBonus,
+        penaltyTotal,
+        capApplied,
+      },
+    },
+  };
+}
+
+/**
+ * Generates structured security report indicators, weaknesses, tailored suggestions,
+ * and score explanations without including the raw password text.
+ * @param {ReturnType<typeof evaluatePasswordStrength>} evaluation
+ * @returns {{
+ *   varietyLabel: string,
+ *   indicators: Array<{ name: string, status: string, statusKey: string, detail: string }>,
+ *   weaknesses: string[],
+ *   suggestions: string[],
+ *   explanation: { howAssessed: string, contributions: string, weaknessesSummary: string, improvementSummary: string }
+ * }}
+ */
+function buildSecurityReport(evaluation) {
+  const { score, label, details } = evaluation;
+  const {
+    length,
+    uniqueCount,
+    hasUpper,
+    hasLower,
+    hasNumber,
+    hasSymbol,
+    categoryCount,
+    commonCheck,
+    repeatCheck,
+    sequenceCount,
+    keyboardCount,
+    predictableCheck,
+    scoreBreakdown,
+  } = details;
+
+  const activeTypes = [];
+  if (hasUpper) activeTypes.push("uppercase");
+  if (hasLower) activeTypes.push("lowercase");
+  if (hasNumber) activeTypes.push("numbers");
+  if (hasSymbol) activeTypes.push("symbols");
+  const varietyLabel = `${categoryCount} of 4 (${activeTypes.join(", ") || "none"})`;
+
+  const indicators = [];
+  const weaknesses = [];
+  const suggestions = [];
+
+  // 1. Length assessment
+  if (length < 8) {
+    indicators.push({
+      name: "Length Assessment",
+      status: "Warning",
+      statusKey: "warning",
+      detail: `Only ${length} characters long. Passwords under 8 characters are vulnerable to fast guessing.`,
+    });
+    weaknesses.push("Password is very short (under 8 characters).");
+    suggestions.push("Increase password length to at least 12–16 characters.");
+  } else if (length < 12) {
+    indicators.push({
+      name: "Length Assessment",
+      status: "Needs Improvement",
+      statusKey: "needs-improvement",
+      detail: `${length} characters long. Reaching 12–16+ characters significantly improves resistance.`,
+    });
+    weaknesses.push("Length is under 12 characters.");
+    suggestions.push("Increase password length to 12–16+ characters for stronger protection.");
+  } else if (length < 16) {
+    indicators.push({
+      name: "Length Assessment",
+      status: "Good",
+      statusKey: "good",
+      detail: `${length} characters long. Meets general minimum length recommendations.`,
+    });
+    if (score < 81) {
+      suggestions.push("Extending length to 16+ characters would provide additional security margin.");
+    }
+  } else {
+    indicators.push({
+      name: "Length Assessment",
+      status: "Good",
+      statusKey: "good",
+      detail: `${length} characters long. Strong overall length.`,
+    });
+  }
+
+  // 2. Character diversity assessment (explicitly avoids equating 4 categories with security)
+  if (categoryCount === 4 && uniqueCount <= 4) {
+    indicators.push({
+      name: "Character Diversity",
+      status: "Needs Improvement",
+      statusKey: "needs-improvement",
+      detail: `All 4 character types appear, but only ${uniqueCount} unique characters are used.`,
+    });
+    weaknesses.push("Uses very few unique characters despite mixing character types.");
+    suggestions.push("Use more distinct, non-repeating characters across the password.");
+  } else if (categoryCount === 4) {
+    indicators.push({
+      name: "Character Diversity",
+      status: "Good",
+      statusKey: "good",
+      detail: "Includes uppercase, lowercase, numbers, and symbols (diversity helps, though randomness and length still matter).",
+    });
+  } else if (categoryCount >= 2) {
+    const isLongPassphrase = length >= 16 && uniqueCount >= 10;
+    indicators.push({
+      name: "Character Diversity",
+      status: isLongPassphrase ? "Good" : "Needs Improvement",
+      statusKey: isLongPassphrase ? "good" : "needs-improvement",
+      detail: `Uses ${categoryCount} of 4 character types (${uniqueCount} unique characters).`,
+    });
+    if (!isLongPassphrase) {
+      weaknesses.push("Limited mix of character types.");
+      suggestions.push("Mix uppercase letters, lowercase letters, numbers, and symbols.");
+    }
+  } else {
+    indicators.push({
+      name: "Character Diversity",
+      status: "Warning",
+      statusKey: "warning",
+      detail: `Uses only 1 character type (${activeTypes[0] || "unknown"}).`,
+    });
+    weaknesses.push("Relies on a single character category.");
+    suggestions.push("Combine multiple character categories instead of relying on only one type.");
+  }
+
+  // 3. Common pattern detection
+  if (commonCheck.exactCommon || commonCheck.containsCommon) {
+    indicators.push({
+      name: "Common Patterns",
+      status: "Detected",
+      statusKey: "detected",
+      detail: commonCheck.exactCommon
+        ? "Matches a widely known common password."
+        : "Contains a common password or dictionary word pattern.",
+    });
+    weaknesses.push(
+      commonCheck.exactCommon
+        ? "Matches a widely known common password."
+        : "Includes a common word or predictable password stem."
+    );
+    suggestions.push("Avoid common passwords and dictionary words, even with letter-to-symbol substitutions.");
+  } else {
+    indicators.push({
+      name: "Common Patterns",
+      status: "Good",
+      statusKey: "good",
+      detail: "Did not match the built-in list of common passwords.",
+    });
+  }
+
+  // 4. Repetition detection
+  const hasLowUniqueRatio = length >= 6 && uniqueCount / length < 0.45;
+  if (repeatCheck.repeatedRuns > 0 || repeatCheck.hasCyclicPattern || hasLowUniqueRatio) {
+    indicators.push({
+      name: "Repetition Check",
+      status: "Detected",
+      statusKey: "detected",
+      detail: "Repeated characters or repeating character chunks were detected.",
+    });
+    weaknesses.push("Contains repeated characters or repeating patterns.");
+    suggestions.push("Avoid repeated characters or repeating short patterns.");
+  } else {
+    indicators.push({
+      name: "Repetition Check",
+      status: "Good",
+      statusKey: "good",
+      detail: "No excessive character repetition detected.",
+    });
+  }
+
+  // 5. Sequential pattern detection
+  if (sequenceCount > 0) {
+    indicators.push({
+      name: "Sequential Patterns",
+      status: "Detected",
+      statusKey: "detected",
+      detail: "Contains ascending or descending letter or number sequences.",
+    });
+    weaknesses.push("Includes sequential letters or numbers.");
+    suggestions.push("Remove predictable sequences such as consecutive letters or digits.");
+  } else {
+    indicators.push({
+      name: "Sequential Patterns",
+      status: "Good",
+      statusKey: "good",
+      detail: "No alphabetical or numerical sequences detected.",
+    });
+  }
+
+  // 6. Predictability assessment
+  const highPredictability =
+    keyboardCount > 0 ||
+    predictableCheck.hasPredictableFormat ||
+    commonCheck.exactCommon ||
+    (commonCheck.containsCommon && commonCheck.coverageRatio >= 0.5);
+  const moderatePredictability =
+    !highPredictability && (predictableCheck.hasYearPattern || commonCheck.containsCommon);
+
+  if (highPredictability) {
+    indicators.push({
+      name: "Predictability",
+      status: "Warning",
+      statusKey: "warning",
+      detail:
+        keyboardCount > 0
+          ? "Keyboard walk pattern detected, making guesses much easier."
+          : "Follows a predictable word, number, or common password structure.",
+    });
+    if (keyboardCount > 0) {
+      weaknesses.push("Contains a keyboard row or column walk pattern.");
+      suggestions.push("Avoid keyboard patterns (adjacent keys in a row or column).");
+    }
+    if (predictableCheck.hasPredictableFormat) {
+      weaknesses.push("Follows a predictable capitalized word + numbers + symbol pattern.");
+      suggestions.push("Avoid predictable structures like a word followed by digits or a year.");
+    }
+  } else if (moderatePredictability) {
+    indicators.push({
+      name: "Predictability",
+      status: "Needs Improvement",
+      statusKey: "needs-improvement",
+      detail: "Includes a year-like number or common word segment that reduces unpredictability.",
+    });
+    if (predictableCheck.hasYearPattern) {
+      weaknesses.push("Contains a year-like 4-digit pattern.");
+      suggestions.push("Avoid using years, dates, or personal information.");
+    }
+  } else {
+    indicators.push({
+      name: "Predictability",
+      status: "Good",
+      statusKey: "good",
+      detail: "No obvious keyboard walks or predictable formatting detected.",
+    });
+  }
+
+  if (weaknesses.length === 0) {
+    weaknesses.push("No major structural or pattern weaknesses were detected by local checks.");
+  }
+
+  if (score < 61) {
+    suggestions.push("Avoid reusing this password across multiple accounts, and consider generating a random one.");
+  } else if (suggestions.length === 0) {
+    suggestions.push("Use this password for a single account only and avoid reusing it elsewhere.");
+    suggestions.push("Store unique passwords in a trusted password manager instead of relying on memory.");
+  }
+
+  const howAssessed =
+    "The local analyzer combines points for length (up to 40), character variety (up to 25), character uniqueness (up to 25), and length milestones (up to 10), then subtracts penalties for common passwords, repetitions, sequences, keyboard patterns, and predictable structures.";
+
+  const contributions = `Score breakdown: ${scoreBreakdown.lengthScore} length + ${scoreBreakdown.varietyScore} variety + ${scoreBreakdown.uniquenessScore} uniqueness + ${scoreBreakdown.milestoneBonus} milestone bonus − ${scoreBreakdown.penaltyTotal} penalties${scoreBreakdown.capApplied ? " (capped due to a core weakness)" : ""} = ${score} / 100 (${label}).`;
+
+  const weaknessesSummary =
+    weaknesses.length === 1 && weaknesses[0].startsWith("No major")
+      ? "Weaknesses detected: None from the built-in local pattern checks."
+      : `Weaknesses detected: ${weaknesses.join(" ")}`;
+
+  const improvementSummary = `How to improve: ${suggestions[0]}`;
+
+  return {
+    varietyLabel,
+    indicators,
+    weaknesses,
+    suggestions,
+    explanation: {
+      howAssessed,
+      contributions,
+      weaknessesSummary,
+      improvementSummary,
+    },
+  };
+}
+
+/**
+ * Initializes the Module 3 Password Strength Checker UI and event handlers.
+ */
+function initPasswordStrengthChecker() {
+  const passwordInput = document.getElementById("strength-password-input");
+  const toggleVisibilityBtn = document.getElementById("toggle-strength-visibility");
+  const analyzeBtn = document.getElementById("analyze-password-btn");
+  const clearBtn = document.getElementById("clear-strength-btn");
+
+  const statusEl = document.getElementById("strength-status");
+  const errorEl = document.getElementById("strength-error");
+  const resultContainer = document.getElementById("strength-result");
+
+  const labelEl = document.getElementById("strength-label");
+  const scoreEl = document.getElementById("strength-score");
+  const barTrackEl = document.getElementById("strength-bar-track");
+  const barFillEl = document.getElementById("strength-bar-fill");
+  const assessmentEl = document.getElementById("strength-assessment");
+
+  const reportLengthEl = document.getElementById("report-length");
+  const reportVarietyEl = document.getElementById("report-variety");
+  const reportIndicatorsEl = document.getElementById("report-indicators");
+  const reportWeaknessesEl = document.getElementById("report-weaknesses");
+  const reportSuggestionsEl = document.getElementById("report-suggestions");
+  const whyScoreDetailsEl = document.getElementById("why-score-details");
+  const whyAssessedEl = document.getElementById("why-assessed");
+  const whyContributionsEl = document.getElementById("why-contributions");
+  const whyWeaknessesEl = document.getElementById("why-weaknesses");
+  const whyImproveEl = document.getElementById("why-improve");
+
+  if (!passwordInput || !analyzeBtn || !resultContainer) {
+    return;
+  }
+
+  let hasAnalyzed = false;
+
+  function setError(message) {
+    if (errorEl) {
+      errorEl.textContent = message;
+    }
+  }
+
+  function setStatus(message) {
+    if (statusEl) {
+      statusEl.textContent = message;
+    }
+  }
+
+  function renderListItems(listEl, items) {
+    if (!listEl) return;
+    listEl.textContent = "";
+    for (const item of items) {
+      const li = document.createElement("li");
+      li.textContent = item;
+      listEl.appendChild(li);
+    }
+  }
+
+  function renderIndicators(indicators) {
+    if (!reportIndicatorsEl) return;
+    reportIndicatorsEl.textContent = "";
+    for (const indicator of indicators) {
+      const card = document.createElement("div");
+      card.className = "indicator-card";
+
+      const top = document.createElement("div");
+      top.className = "indicator-top";
+
+      const name = document.createElement("span");
+      name.className = "indicator-name";
+      name.textContent = indicator.name;
+
+      const status = document.createElement("span");
+      status.className = "indicator-status";
+      status.setAttribute("data-status", indicator.statusKey);
+      status.textContent = indicator.status;
+
+      const detail = document.createElement("p");
+      detail.className = "indicator-detail";
+      detail.textContent = indicator.detail;
+
+      top.appendChild(name);
+      top.appendChild(status);
+      card.appendChild(top);
+      card.appendChild(detail);
+      reportIndicatorsEl.appendChild(card);
+    }
+  }
+
+  function resetResultUI() {
+    resultContainer.hidden = true;
+    hasAnalyzed = false;
     if (labelEl) {
-        labelEl.textContent = getStrengthLabel(score);
-        labelEl.style.color = getStrengthColor(score);
+      labelEl.textContent = "—";
+      labelEl.setAttribute("data-level", "");
     }
-
-    if (progressEl) {
-        progressEl.style.width = `${score}%`;
-        progressEl.style.backgroundColor = getStrengthColor(score);
+    if (scoreEl) {
+      scoreEl.textContent = "0 / 100";
     }
-}
-
-// =========================================================
-// Password Vault Ledger
-// =========================================================
-function initHistory() {
-    try {
-        const saved = sessionStorage.getItem('securepass_history');
-        if (saved) {
-            passwordHistory = JSON.parse(saved);
-            renderHistory();
-        }
-    } catch (e) {
-        console.error('History load failed:', e);
+    if (barFillEl) {
+      barFillEl.style.width = "0%";
+      barFillEl.setAttribute("data-level", "");
     }
-}
-
-function addToHistory(password) {
-    if (!password) return;
-    const score = calculateStrengthScore(password);
-    const item = {
-        password,
-        strength: score,
-        timestamp: new Date().toISOString()
-    };
-
-    passwordHistory = passwordHistory.filter(h => h.password !== password);
-    passwordHistory.unshift(item);
-
-    if (passwordHistory.length > 15) {
-        passwordHistory = passwordHistory.slice(0, 15);
+    if (barTrackEl) {
+      barTrackEl.setAttribute("aria-valuenow", "0");
+      barTrackEl.setAttribute("aria-valuetext", "0 out of 100");
     }
-
-    try {
-        sessionStorage.setItem('securepass_history', JSON.stringify(passwordHistory));
-    } catch (e) {}
-
-    renderHistory();
-}
-
-function renderHistory() {
-    const list = document.getElementById('historyList');
-    const countBadge = document.getElementById('historyCountBadge');
-    if (!list) return;
-
-    if (countBadge) countBadge.textContent = `${passwordHistory.length} saved`;
-
-    if (passwordHistory.length === 0) {
-        list.innerHTML = '<p class="vault-empty-text"><i class="fas fa-shield-blank"></i> Generated passwords in this session will securely appear here</p>';
-        return;
+    if (assessmentEl) {
+      assessmentEl.textContent = "";
     }
+    if (reportLengthEl) reportLengthEl.textContent = "0";
+    if (reportVarietyEl) reportVarietyEl.textContent = "0 of 4";
+    if (reportIndicatorsEl) reportIndicatorsEl.textContent = "";
+    if (reportWeaknessesEl) reportWeaknessesEl.textContent = "";
+    if (reportSuggestionsEl) reportSuggestionsEl.textContent = "";
+    if (whyScoreDetailsEl) whyScoreDetailsEl.open = false;
+    if (whyAssessedEl) whyAssessedEl.textContent = "";
+    if (whyContributionsEl) whyContributionsEl.textContent = "";
+    if (whyWeaknessesEl) whyWeaknessesEl.textContent = "";
+    if (whyImproveEl) whyImproveEl.textContent = "";
+  }
 
-    list.innerHTML = passwordHistory.map((item, index) => {
-        const date = new Date(item.timestamp);
-        const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        const label = getStrengthLabel(item.strength);
-        const color = getStrengthColor(item.strength);
+  function runAnalysis() {
+    setError("");
+    setStatus("");
 
-        return `
-            <div class="vault-entry">
-                <div class="ve-left">
-                    <span class="ve-pwd" title="${escapeHtml(item.password)}">${escapeHtml(item.password)}</span>
-                    <span class="ve-time">${timeStr}</span>
-                    <span class="ve-strength" style="color: ${color}; background: rgba(0,0,0,0.05);">${label}</span>
-                </div>
-                <div class="ve-actions">
-                    <button class="btn-v-action" onclick="reusePassword('${escapeHtml(item.password)}')" title="Load into output">
-                        <i class="fas fa-arrow-up-right-from-square"></i>
-                    </button>
-                    <button class="btn-v-action" onclick="copyPasswordToClipboard('${escapeHtml(item.password)}')" title="Copy password">
-                        <i class="fas fa-copy"></i>
-                    </button>
-                    <button class="btn-v-action delete" onclick="deleteHistoryItem(${index})" title="Delete entry">
-                        <i class="fas fa-trash"></i>
-                    </button>
-                </div>
-            </div>
-        `;
-    }).join('');
-}
-
-function reusePassword(pwd) {
-    displayGeneratedPassword(pwd);
-    updatePasswordStats(pwd);
-    updateStrengthAnalysis(pwd);
-    showToast('Loaded password into generator');
-}
-
-function deleteHistoryItem(index) {
-    passwordHistory.splice(index, 1);
-    try {
-        sessionStorage.setItem('securepass_history', JSON.stringify(passwordHistory));
-    } catch (e) {}
-    renderHistory();
-}
-
-function clearAllHistory() {
-    passwordHistory = [];
-    sessionStorage.removeItem('securepass_history');
-    renderHistory();
-    showToast('Session password vault purged');
-}
-
-function escapeHtml(str) {
-    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
-}
-
-// =========================================================
-// Deep Strength Audit & Security Checker
-// =========================================================
-function analyzePasswordAudit() {
-    const input = document.getElementById('checkPassword');
-    const password = input ? input.value : '';
-
+    const password = passwordInput.value;
     if (!password) {
-        resetAuditView();
-        return;
+      resetResultUI();
+      setError("Please enter a password to analyze.");
+      return;
     }
 
-    const score = calculateStrengthScore(password);
-    const stats = calculatePasswordStats(password);
-
-    // Update Circular Gauge
-    const scoreNum = document.getElementById('checkStrengthScore');
-    const scoreLabel = document.getElementById('checkStrengthLabel');
-    const verdictSub = document.getElementById('checkAuditVerdict');
-    const circle = document.getElementById('progressCircle');
-
-    if (scoreNum) scoreNum.textContent = score;
-    if (scoreLabel) {
-        scoreLabel.textContent = getStrengthLabel(score);
-        scoreLabel.style.color = getStrengthColor(score);
-    }
-    if (verdictSub) {
-        if (score >= 80) verdictSub.textContent = 'Enterprise Grade Protection';
-        else if (score >= 60) verdictSub.textContent = 'Acceptable for General Use';
-        else verdictSub.textContent = 'Vulnerable to Automated Exploitation';
+    if (password.trim().length === 0) {
+      resetResultUI();
+      setError("Password cannot consist solely of spaces.");
+      return;
     }
 
-    if (circle) {
-        const circumference = 364.425;
-        const offset = circumference - (score / 100) * circumference;
-        circle.style.strokeDashoffset = offset;
-        circle.style.stroke = getStrengthColor(score);
+    const evaluation = evaluatePasswordStrength(password);
+    const report = buildSecurityReport(evaluation);
+
+    if (labelEl) {
+      labelEl.textContent = evaluation.label;
+      labelEl.setAttribute("data-level", evaluation.level);
+    }
+    if (scoreEl) {
+      scoreEl.textContent = `${evaluation.score} / 100`;
+    }
+    if (barFillEl) {
+      barFillEl.style.width = `${evaluation.score}%`;
+      barFillEl.setAttribute("data-level", evaluation.level);
+    }
+    if (barTrackEl) {
+      barTrackEl.setAttribute("aria-valuenow", String(evaluation.score));
+      barTrackEl.setAttribute(
+        "aria-valuetext",
+        `${evaluation.score} out of 100 (${evaluation.label})`
+      );
+    }
+    if (assessmentEl) {
+      assessmentEl.textContent = evaluation.assessment;
     }
 
-    // Update 14-Point Checklist
-    updateChecklistUI(password, stats);
-
-    // Update Multi-Vector Crack Matrix
-    updateAttackMatrix(stats.entropy);
-
-    // Update Audit Breakdown Stats
-    updateAuditStats(stats);
-
-    // Update Remediation Suggestions
-    updateRemediationSuggestions(password, score, stats);
-}
-
-function resetAuditView() {
-    const scoreNum = document.getElementById('checkStrengthScore');
-    const scoreLabel = document.getElementById('checkStrengthLabel');
-    const verdictSub = document.getElementById('checkAuditVerdict');
-    const circle = document.getElementById('progressCircle');
-    const counter = document.getElementById('checklistCounter');
-
-    if (scoreNum) scoreNum.textContent = '0';
-    if (scoreLabel) {
-        scoreLabel.textContent = 'Enter a password';
-        scoreLabel.style.color = 'var(--text-navy)';
+    if (reportLengthEl) {
+      reportLengthEl.textContent = `${evaluation.details.length} characters`;
     }
-    if (verdictSub) verdictSub.textContent = 'Awaiting input';
-    if (circle) circle.style.strokeDashoffset = 364.425;
-    if (counter) counter.textContent = '0/14 Checks Passed';
-
-    document.querySelectorAll('.chk-pill').forEach(item => {
-        item.classList.remove('passed');
-        const icon = item.querySelector('.chk-icon');
-        if (icon) icon.className = 'fas fa-circle-dot chk-icon';
-    });
-
-    ['Online', 'Gpu', 'Super', 'Quantum'].forEach(type => {
-        const el = document.getElementById(`matrix${type}`);
-        if (el) el.textContent = '-';
-    });
-
-    ['Length', 'Uppercase', 'Lowercase', 'Numbers', 'Special', 'Unique', 'Entropy', 'CrackTime'].forEach(field => {
-        const el = document.getElementById(`check${field}`);
-        if (el) el.textContent = '-';
-    });
-
-    const suggList = document.getElementById('suggestionsList');
-    if (suggList) suggList.innerHTML = '<p class="no-sugg-text">Enter a password above to generate real-time actionable security recommendations.</p>';
-}
-
-function updateChecklistUI(password, stats) {
-    const checks = {
-        min8: password.length >= 8,
-        min12: password.length >= 12,
-        min16: password.length >= 16,
-        uppercase: /[A-Z]/.test(password),
-        lowercase: /[a-z]/.test(password),
-        number: /[0-9]/.test(password),
-        special: /[^A-Za-z0-9]/.test(password),
-        diversity: (stats.unique / (password.length || 1)) >= 0.7,
-        entropy: stats.entropy >= 60,
-        norepeat: !hasRepeatingChars(password),
-        nosequential: !hasSequentialChars(password),
-        nokeyboard: !hasKeyboardPattern(password),
-        nocommon: !isCommonPassword(password),
-        nodictionary: !WORDLIST.slice(0, 100).some(w => password.toLowerCase().includes(w))
-    };
-
-    let passedCount = 0;
-    Object.keys(checks).forEach(k => {
-        const item = document.querySelector(`.chk-pill[data-check="${k}"]`);
-        if (item) {
-            if (checks[k]) {
-                passedCount++;
-                item.classList.add('passed');
-                const icon = item.querySelector('.chk-icon');
-                if (icon) icon.className = 'fas fa-circle-check chk-icon';
-            } else {
-                item.classList.remove('passed');
-                const icon = item.querySelector('.chk-icon');
-                if (icon) icon.className = 'fas fa-circle-xmark chk-icon';
-            }
-        }
-    });
-
-    const counter = document.getElementById('checklistCounter');
-    if (counter) counter.textContent = `${passedCount}/14 Checks Passed`;
-}
-
-function updateAttackMatrix(entropy) {
-    const onlineEl = document.getElementById('matrixOnline');
-    const gpuEl = document.getElementById('matrixGpu');
-    const superEl = document.getElementById('matrixSuper');
-    const quantumEl = document.getElementById('matrixQuantum');
-
-    if (onlineEl) onlineEl.textContent = calculateCrackTime(entropy, 100);
-    if (gpuEl) gpuEl.textContent = calculateCrackTime(entropy, 10000000000);
-    if (superEl) superEl.textContent = calculateCrackTime(entropy, 100000000000000);
-    if (quantumEl) quantumEl.textContent = calculateCrackTime(entropy, 10000);
-}
-
-function updateAuditStats(stats) {
-    const map = {
-        checkLength: stats.length,
-        checkUppercase: stats.uppercase,
-        checkLowercase: stats.lowercase,
-        checkNumbers: stats.numbers,
-        checkSpecial: stats.special,
-        checkUnique: `${stats.unique} chars`,
-        checkEntropy: `${stats.entropy} Bits`,
-        checkCrackTime: stats.crackTime
-    };
-
-    Object.keys(map).forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = map[id];
-    });
-}
-
-function updateRemediationSuggestions(password, score, stats) {
-    const list = document.getElementById('suggestionsList');
-    if (!list) return;
-
-    const suggestions = [];
-
-    if (password.length < 12) {
-        suggestions.push('Extend length to at least 12–16 characters to prevent brute-force attacks.');
+    if (reportVarietyEl) {
+      reportVarietyEl.textContent = report.varietyLabel;
     }
-    if (!/[A-Z]/.test(password)) {
-        suggestions.push('Add uppercase characters (A-Z) to expand search pool cardinality.');
-    }
-    if (!/[a-z]/.test(password)) {
-        suggestions.push('Add lowercase characters (a-z).');
-    }
-    if (!/[0-9]/.test(password)) {
-        suggestions.push('Include numbers (0-9) to strengthen character diversity.');
-    }
-    if (!/[^A-Za-z0-9]/.test(password)) {
-        suggestions.push('Include special symbols (!@#$%^&*) to significantly expand entropy.');
-    }
-    if (hasRepeatingChars(password)) {
-        suggestions.push('Remove consecutive repeating characters (e.g. "aaa", "111").');
-    }
-    if (hasSequentialChars(password)) {
-        suggestions.push('Avoid sequential runs (e.g. "123", "abc", "xyz") which are prioritized by wordlist attacks.');
-    }
-    if (hasKeyboardPattern(password)) {
-        suggestions.push('Avoid keyboard walks (e.g. "qwerty", "asdfgh") that automated crackers test first.');
-    }
-    if (isCommonPassword(password)) {
-        suggestions.push('CRITICAL: This password appears in common breach lists. Replace it immediately.');
-    }
+    renderIndicators(report.indicators);
+    renderListItems(reportWeaknessesEl, report.weaknesses);
+    renderListItems(reportSuggestionsEl, report.suggestions);
 
-    if (suggestions.length === 0) {
-        list.innerHTML = `
-            <div class="rem-item" style="border-color: rgba(16, 185, 129, 0.4);">
-                <i class="fas fa-circle-check" style="color: var(--success-green);"></i>
-                <span style="color: var(--success-green); font-weight: 600;">Excellent password! Meets 1Password & NIST 800-63B standards.</span>
-            </div>
-        `;
+    if (whyAssessedEl) whyAssessedEl.textContent = report.explanation.howAssessed;
+    if (whyContributionsEl) whyContributionsEl.textContent = report.explanation.contributions;
+    if (whyWeaknessesEl) whyWeaknessesEl.textContent = report.explanation.weaknessesSummary;
+    if (whyImproveEl) whyImproveEl.textContent = report.explanation.improvementSummary;
+
+    resultContainer.hidden = false;
+    hasAnalyzed = true;
+  }
+
+  analyzeBtn.addEventListener("click", runAnalysis);
+
+  passwordInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      runAnalysis();
+    }
+  });
+
+  passwordInput.addEventListener("input", () => {
+    setError("");
+    if (hasAnalyzed) {
+      resetResultUI();
+      setStatus("Password changed. Click Analyze Password to evaluate the updated input.");
     } else {
-        list.innerHTML = suggestions.map(s => `
-            <div class="rem-item">
-                <i class="fas fa-triangle-exclamation"></i>
-                <span>${s}</span>
-            </div>
-        `).join('');
+      setStatus("");
     }
-}
+  });
 
-// =========================================================
-// Batch Password Generator
-// =========================================================
-function runBatchGeneration() {
-    const countSelect = document.getElementById('batchCount');
-    const lengthInput = document.getElementById('batchLength');
-    const outputArea = document.getElementById('batchOutputText');
-
-    const count = countSelect ? parseInt(countSelect.value) : 10;
-    const length = lengthInput ? parseInt(lengthInput.value) : 20;
-
-    const useUpper = document.getElementById('includeUppercase')?.checked ?? true;
-    const useLower = document.getElementById('includeLowercase')?.checked ?? true;
-    const useNumbers = document.getElementById('includeNumbers')?.checked ?? true;
-    const useSpecial = document.getElementById('includeSpecial')?.checked ?? true;
-
-    let charset = '';
-    if (useUpper) charset += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    if (useLower) charset += 'abcdefghijklmnopqrstuvwxyz';
-    if (useNumbers) charset += '0123456789';
-    if (useSpecial) charset += getSpecialChars();
-    if (!charset.length) charset = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*';
-
-    const passwords = [];
-    for (let i = 0; i < count; i++) {
-        let p = '';
-        for (let j = 0; j < length; j++) {
-            p += getSecureRandomChar(charset);
-        }
-        passwords.push(p);
-    }
-
-    if (outputArea) {
-        outputArea.value = passwords.join('\n');
-    }
-
-    showToast(`Generated batch of ${count} passwords`);
-}
-
-function exportBatch(format = 'txt') {
-    const outputArea = document.getElementById('batchOutputText');
-    const content = outputArea ? outputArea.value.trim() : '';
-
-    if (!content) {
-        showToast('Generate a batch first before exporting', 'error');
-        return;
-    }
-
-    let fileContent = '';
-    let filename = `securepass_batch_${Date.now()}.${format}`;
-    let mimeType = 'text/plain;charset=utf-8';
-
-    if (format === 'csv') {
-        const lines = content.split('\n');
-        fileContent = 'ID,Password,EntropyBits,Grade\n';
-        lines.forEach((p, idx) => {
-            const stats = calculatePasswordStats(p);
-            fileContent += `${idx + 1},"${p}",${stats.entropy},"${getStrengthLabel(calculateStrengthScore(p))}"\n`;
-        });
-        mimeType = 'text/csv;charset=utf-8';
-    } else {
-        fileContent = content;
-    }
-
-    const blob = new Blob([fileContent], { type: mimeType });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    showToast(`Exported ${filename}`);
-}
-
-// =========================================================
-// NATO Phonetic Assistant Modal
-// =========================================================
-function openPhoneticModal() {
-    const passwordInput = document.getElementById('generatedPassword');
-    const password = passwordInput ? passwordInput.value : '';
-    const grid = document.getElementById('phoneticGrid');
-    const modal = document.getElementById('phoneticModal');
-
-    if (!password) {
-        showToast('Generate a password first to see its phonetic breakdown', 'error');
-        return;
-    }
-
-    if (grid) {
-        grid.innerHTML = password.split('').map(char => {
-            const lower = char.toLowerCase();
-            const natoWord = NATO_MAP[lower] || char;
-            let type = 'Special Symbol';
-            if (/[A-Z]/.test(char)) type = 'Uppercase Letter';
-            else if (/[a-z]/.test(char)) type = 'Lowercase Letter';
-            else if (/[0-9]/.test(char)) type = 'Digit Number';
-
-            return `
-                <div class="phonetic-token-box">
-                    <span class="pt-char">${escapeHtml(char)}</span>
-                    <span class="pt-word">${escapeHtml(natoWord)}</span>
-                    <span class="pt-type">${type}</span>
-                </div>
-            `;
-        }).join('');
-    }
-
-    if (modal) {
-        modal.classList.add('active');
-        modal.setAttribute('aria-hidden', 'false');
-    }
-}
-
-// =========================================================
-// Offline Canvas QR Code Generator
-// =========================================================
-function openQrModal() {
-    const passwordInput = document.getElementById('generatedPassword');
-    const password = passwordInput ? passwordInput.value : '';
-    const canvas = document.getElementById('qrCanvas');
-    const modal = document.getElementById('qrModal');
-
-    if (!password) {
-        showToast('Generate a password first to create QR Code', 'error');
-        return;
-    }
-
-    if (canvas) {
-        drawSimpleOfflineQR(canvas, password);
-    }
-
-    if (modal) {
-        modal.classList.add('active');
-        modal.setAttribute('aria-hidden', 'false');
-    }
-}
-
-function drawSimpleOfflineQR(canvas, text) {
-    const ctx = canvas.getContext('2d');
-    const size = canvas.width;
-    ctx.clearRect(0, 0, size, size);
-
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(0, 0, size, size);
-
-    const gridSize = 25;
-    const cellSize = Math.floor((size - 24) / gridSize);
-    const offset = Math.floor((size - gridSize * cellSize) / 2);
-
-    const matrix = Array.from({ length: gridSize }, () => Array(gridSize).fill(0));
-
-    function drawFinder(r, c) {
-        for (let i = 0; i < 7; i++) {
-            for (let j = 0; j < 7; j++) {
-                if (i === 0 || i === 6 || j === 0 || j === 6 || (i >= 2 && i <= 4 && j >= 2 && j <= 4)) {
-                    matrix[r + i][c + j] = 1;
-                } else {
-                    matrix[r + i][c + j] = -1;
-                }
-            }
-        }
-    }
-
-    drawFinder(0, 0);
-    drawFinder(0, gridSize - 7);
-    drawFinder(gridSize - 7, 0);
-
-    for (let i = 8; i < gridSize - 8; i++) {
-        matrix[6][i] = i % 2 === 0 ? 1 : -1;
-        matrix[i][6] = i % 2 === 0 ? 1 : -1;
-    }
-
-    let bitStream = '';
-    for (let i = 0; i < text.length; i++) {
-        const bin = text.charCodeAt(i).toString(2).padStart(8, '0');
-        bitStream += bin;
-    }
-
-    let bitIdx = 0;
-    for (let r = 0; r < gridSize; r++) {
-        for (let c = 0; c < gridSize; c++) {
-            if (matrix[r][c] === 0) {
-                if (bitIdx < bitStream.length) {
-                    matrix[r][c] = bitStream[bitIdx] === '1' ? 1 : -1;
-                    bitIdx++;
-                } else {
-                    matrix[r][c] = ((r * 13 + c * 7 + (text.length * 3)) % 2 === 0) ? 1 : -1;
-                }
-            }
-        }
-    }
-
-    ctx.fillStyle = '#0A173B';
-    for (let r = 0; r < gridSize; r++) {
-        for (let c = 0; c < gridSize; c++) {
-            if (matrix[r][c] === 1) {
-                ctx.fillRect(offset + c * cellSize, offset + r * cellSize, cellSize, cellSize);
-            }
-        }
-    }
-}
-
-// =========================================================
-// Event Listeners & Bindings
-// =========================================================
-function initEventListeners() {
-    // Theme Toggle
-    const themeBtn = document.getElementById('themeToggle');
-    if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
-
-    // Mobile Hamburger
-    const hamburger = document.getElementById('hamburger');
-    const navMenu = document.getElementById('navMenu');
-    if (hamburger && navMenu) {
-        hamburger.addEventListener('click', () => {
-            navMenu.classList.toggle('active');
-        });
-        document.querySelectorAll('.nav-link-item').forEach(link => {
-            link.addEventListener('click', () => navMenu.classList.remove('active'));
-        });
-    }
-
-    // Segmented Mode Selector
-    document.querySelectorAll('.seg-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-
-            const mode = btn.getAttribute('data-mode');
-            currentGeneratorMode = mode;
-
-            document.querySelectorAll('.generator-mode-view').forEach(p => p.classList.remove('active'));
-            const panelId = `panel${mode.charAt(0).toUpperCase() + mode.slice(1)}`;
-            const targetPanel = document.getElementById(panelId);
-            if (targetPanel) targetPanel.classList.add('active');
-
-            generatePassword();
-        });
+  if (toggleVisibilityBtn) {
+    toggleVisibilityBtn.addEventListener("click", () => {
+      const isHidden = passwordInput.type === "password";
+      passwordInput.type = isHidden ? "text" : "password";
+      toggleVisibilityBtn.textContent = isHidden ? "Hide" : "Show";
+      toggleVisibilityBtn.setAttribute("aria-pressed", String(isHidden));
+      toggleVisibilityBtn.setAttribute(
+        "aria-label",
+        isHidden ? "Hide entered password" : "Show entered password"
+      );
     });
+  }
 
-    // 1-Click Fast Presets
-    document.querySelectorAll('.chip-btn').forEach(chip => {
-        chip.addEventListener('click', () => {
-            const preset = chip.getAttribute('data-preset');
-            applyPreset(preset);
-        });
+  if (clearBtn) {
+    clearBtn.addEventListener("click", () => {
+      passwordInput.value = "";
+      passwordInput.type = "password";
+      if (toggleVisibilityBtn) {
+        toggleVisibilityBtn.textContent = "Show";
+        toggleVisibilityBtn.setAttribute("aria-pressed", "false");
+        toggleVisibilityBtn.setAttribute("aria-label", "Show entered password");
+      }
+      setError("");
+      setStatus("");
+      resetResultUI();
     });
-
-    // Special Charset Custom Dropdown
-    const specialSet = document.getElementById('specialCharSet');
-    const customGroup = document.getElementById('customSpecialGroup');
-    if (specialSet && customGroup) {
-        specialSet.addEventListener('change', () => {
-            customGroup.style.display = specialSet.value === 'custom' ? 'block' : 'none';
-            generatePassword();
-        });
-    }
-
-    // Primary Generator Button & Refresh
-    const regenBtn = document.getElementById('generateAgain');
-    if (regenBtn) regenBtn.addEventListener('click', generatePassword);
-
-    // Formatted Password View Click-To-Copy
-    const formattedView = document.getElementById('formattedPasswordView');
-    if (formattedView) {
-        formattedView.addEventListener('click', () => {
-            const input = document.getElementById('generatedPassword');
-            if (input) copyPasswordToClipboard(input.value);
-        });
-    }
-
-    // Password Visibility Toggles
-    const toggleGen = document.getElementById('togglePassword');
-    if (toggleGen) {
-        toggleGen.addEventListener('click', toggleMaskGeneratedPassword);
-    }
-
-    const toggleAudit = document.getElementById('toggleCheckPassword');
-    if (toggleAudit) {
-        toggleAudit.addEventListener('click', toggleAuditPasswordVisibility);
-    }
-
-    // Copy & Download Actions
-    const copyBtn = document.getElementById('copyPassword');
-    if (copyBtn) {
-        copyBtn.addEventListener('click', () => {
-            const input = document.getElementById('generatedPassword');
-            if (input) copyPasswordToClipboard(input.value);
-        });
-    }
-
-    const downloadBtn = document.getElementById('downloadPassword');
-    if (downloadBtn) {
-        downloadBtn.addEventListener('click', () => {
-            const input = document.getElementById('generatedPassword');
-            if (input) downloadPasswordAsFile(input.value);
-        });
-    }
-
-    // Advanced Options Dropdown Accordion
-    const advToggle = document.getElementById('advancedToggle');
-    const advContent = document.getElementById('advancedContent');
-    const advIcon = document.getElementById('advancedIcon');
-    if (advToggle && advContent && advIcon) {
-        advToggle.addEventListener('click', () => {
-            const isShown = advContent.classList.toggle('show');
-            advIcon.classList.toggle('rotated', isShown);
-            advToggle.setAttribute('aria-expanded', isShown);
-        });
-    }
-
-    // Vault Clear All
-    const clearHistBtn = document.getElementById('clearHistory');
-    if (clearHistBtn) clearHistBtn.addEventListener('click', clearAllHistory);
-
-    // Strength Checker Input Listener
-    const checkInput = document.getElementById('checkPassword');
-    const analyzeBtn = document.getElementById('analyzeBtn');
-    if (checkInput) {
-        checkInput.addEventListener('input', analyzePasswordAudit);
-    }
-    if (analyzeBtn) {
-        analyzeBtn.addEventListener('click', analyzePasswordAudit);
-    }
-
-    // FAQ Accordion & Instant Search
-    setupFAQAccordion();
-
-    // Modals
-    setupModals();
-
-    // Navbar Scroll Shadow
-    window.addEventListener('scroll', () => {
-        const navbar = document.getElementById('navbar');
-        if (navbar) {
-            if (window.scrollY > 30) navbar.classList.add('scrolled');
-            else navbar.classList.remove('scrolled');
-        }
-    });
-
-    // Auto-Regenerate on input changes
-    const autoGenInputs = [
-        'passwordLength', 'includeUppercase', 'includeLowercase', 'includeNumbers', 'includeSpecial',
-        'avoidSimilar', 'excludeDuplicates', 'excludeSequential', 'excludeRepeating',
-        'passphraseWords', 'passphraseSeparator', 'passphraseCapitalize', 'passphraseIncludeNumber',
-        'pinLength', 'pinNoDuplicates', 'pinNoSequences',
-        'pronounceLength', 'pronounceUppercase', 'pronounceNumbers'
-    ];
-
-    autoGenInputs.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) {
-            el.addEventListener('change', generatePassword);
-        }
-    });
+  }
 }
-
-// 1-Click Fast Presets
-function applyPreset(type) {
-    switch (type) {
-        case 'bank':
-            switchTab('random');
-            setSlider('passwordLength', 20, 'lengthValue');
-            setCheckbox('includeUppercase', true);
-            setCheckbox('includeLowercase', true);
-            setCheckbox('includeNumbers', true);
-            setCheckbox('includeSpecial', true);
-            break;
-        case 'wifi':
-            switchTab('random');
-            setSlider('passwordLength', 24, 'lengthValue');
-            setCheckbox('includeUppercase', true);
-            setCheckbox('includeLowercase', true);
-            setCheckbox('includeNumbers', true);
-            setCheckbox('includeSpecial', true);
-            break;
-        case 'passphrase':
-            switchTab('passphrase');
-            setSlider('passphraseWords', 4, 'passphraseWordsVal');
-            setCheckbox('passphraseCapitalize', true);
-            setCheckbox('passphraseIncludeNumber', true);
-            break;
-        case 'pin':
-            switchTab('pin');
-            setSlider('pinLength', 6, 'pinLengthVal');
-            setCheckbox('pinNoDuplicates', false);
-            setCheckbox('pinNoSequences', true);
-            break;
-        case 'paranoid':
-            switchTab('random');
-            setSlider('passwordLength', 32, 'lengthValue');
-            setCheckbox('includeUppercase', true);
-            setCheckbox('includeLowercase', true);
-            setCheckbox('includeNumbers', true);
-            setCheckbox('includeSpecial', true);
-            break;
-    }
-    generatePassword();
-    showToast(`Applied "${type.toUpperCase()}" Preset`);
-}
-
-function switchTab(mode) {
-    const tab = document.querySelector(`.seg-btn[data-mode="${mode}"]`);
-    if (tab) tab.click();
-}
-
-function setSlider(id, val, labelId) {
-    const el = document.getElementById(id);
-    const label = document.getElementById(labelId);
-    if (el) el.value = val;
-    if (label) label.textContent = val;
-}
-
-function setCheckbox(id, checked) {
-    const el = document.getElementById(id);
-    if (el) el.checked = checked;
-}
-
-// FAQ Accordion & Search Filter
-function setupFAQAccordion() {
-    const items = document.querySelectorAll('.faq-item-card');
-    items.forEach(item => {
-        const questionBtn = item.querySelector('.faq-item-button');
-        if (questionBtn) {
-            questionBtn.addEventListener('click', () => {
-                const isActive = item.classList.contains('active');
-                items.forEach(i => i.classList.remove('active'));
-                if (!isActive) item.classList.add('active');
-            });
-        }
-    });
-
-    const searchInput = document.getElementById('faqSearch');
-    if (searchInput) {
-        searchInput.addEventListener('input', () => {
-            const query = searchInput.value.toLowerCase();
-            items.forEach(item => {
-                const text = item.textContent.toLowerCase();
-                item.style.display = text.includes(query) ? 'block' : 'none';
-            });
-        });
-    }
-}
-
-// Modals Handler
-function setupModals() {
-    const navBatch = document.getElementById('navBatchBtn');
-    const footerBatch = document.getElementById('footerBatchTrigger');
-    const batchModal = document.getElementById('batchModal');
-    const closeBatch = document.getElementById('closeBatchModal');
-
-    const openBatch = (e) => {
-        if (e) e.preventDefault();
-        if (batchModal) {
-            batchModal.classList.add('active');
-            runBatchGeneration();
-        }
-    };
-
-    if (navBatch) navBatch.addEventListener('click', openBatch);
-    if (footerBatch) footerBatch.addEventListener('click', openBatch);
-    if (closeBatch && batchModal) {
-        closeBatch.addEventListener('click', () => batchModal.classList.remove('active'));
-    }
-
-    // QR Code Modal
-    const openQr = document.getElementById('openQrModalBtn');
-    const qrModal = document.getElementById('qrModal');
-    const closeQr = document.getElementById('closeQrModal');
-    if (openQr) openQr.addEventListener('click', openQrModal);
-    if (closeQr && qrModal) {
-        closeQr.addEventListener('click', () => qrModal.classList.remove('active'));
-    }
-
-    // Phonetic Modal
-    const openPhonetic = document.getElementById('openPhoneticModalBtn');
-    const phoneticModal = document.getElementById('phoneticModal');
-    const closePhonetic = document.getElementById('closePhoneticModal');
-    if (openPhonetic) openPhonetic.addEventListener('click', openPhoneticModal);
-    if (closePhonetic && phoneticModal) {
-        closePhonetic.addEventListener('click', () => phoneticModal.classList.remove('active'));
-    }
-
-    // Close on backdrop click
-    document.querySelectorAll('.modal-overlay').forEach(modal => {
-        modal.addEventListener('click', (e) => {
-            if (e.target === modal) modal.classList.remove('active');
-        });
-    });
-
-    // Batch Actions
-    const runBatch = document.getElementById('runBatchGenerate');
-    const copyBatch = document.getElementById('copyBatchBtn');
-    const dlTxt = document.getElementById('downloadBatchTxt');
-    const dlCsv = document.getElementById('downloadBatchCsv');
-
-    if (runBatch) runBatch.addEventListener('click', runBatchGeneration);
-    if (copyBatch) {
-        copyBatch.addEventListener('click', () => {
-            const out = document.getElementById('batchOutputText');
-            if (out) copyPasswordToClipboard(out.value);
-        });
-    }
-    if (dlTxt) dlTxt.addEventListener('click', () => exportBatch('txt'));
-    if (dlCsv) dlCsv.addEventListener('click', () => exportBatch('csv'));
-
-    // Footer mode links
-    document.querySelectorAll('.footer-mode-link').forEach(link => {
-        link.addEventListener('click', (e) => {
-            const mode = link.getAttribute('data-mode');
-            if (mode) switchTab(mode);
-        });
-    });
-}
-
-// Global Exports
-window.reusePassword = reusePassword;
-window.deleteHistoryItem = deleteHistoryItem;
-window.copyPasswordToClipboard = copyPasswordToClipboard;

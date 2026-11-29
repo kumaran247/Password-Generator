@@ -1,169 +1,159 @@
 <div align="center">
 
-<p>⭐ <strong>If you like this project, please star the repository!</strong> ⭐</p>
-<hr>
+# 🔐 Password Generator
 
-# 🔐 SecurePass — Cryptographic Password Generator & Security Suite
+**A clean, privacy-focused, client-side Password Generator & Password Strength Checker built from scratch with HTML5, CSS3, and Vanilla JavaScript.**
 
-<p align="center">
-  <strong>A high-entropy, zero-knowledge password generator and cybersecurity audit suite inspired by 1Password enterprise design.</strong>
-</p>
+[![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
+[![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
+[![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+[![Web Crypto API](https://img.shields.io/badge/Web_Crypto_API-0F172A?style=for-the-badge)](https://developer.mozilla.org/en-US/docs/Web/API/Web_Crypto_API)
 
-<p align="center">
-  <a href="https://github.com/kumaran247/Password-Generator">
-    <img src="https://img.shields.io/github/stars/kumaran247/Password-Generator?style=for-the-badge&color=0A85EA&logo=github" alt="Stars Badge"/>
-  </a>
-  <a href="https://github.com/kumaran247/Password-Generator/fork">
-    <img src="https://img.shields.io/github/forks/kumaran247/Password-Generator?style=for-the-badge&color=0A85EA&logo=github" alt="Forks Badge"/>
-  </a>
-  <a href="https://github.com/kumaran247/Password-Generator/blob/main/LICENSE">
-    <img src="https://img.shields.io/github/license/kumaran247/Password-Generator?style=for-the-badge&color=10B981" alt="License Badge"/>
-  </a>
-</p>
-
-<p align="center">
-  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript"/>
-  <img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5"/>
-  <img src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white" alt="CSS3"/>
-  <img src="https://img.shields.io/badge/Web_Crypto_API-0A85EA?style=for-the-badge&logo=w3c&logoColor=white" alt="Web Crypto API"/>
-  <img src="https://img.shields.io/badge/NIST_800--63B-Compliant-10B981?style=for-the-badge" alt="NIST Aligned"/>
-</p>
-
-<p align="center">
-  <a href="#-overview">Overview</a> •
-  <a href="#-features">Features</a> •
-  <a href="#-tech-stack">Tech Stack</a> •
-  <a href="#-getting-started">Getting Started</a> •
-  <a href="#-usage--keyboard-shortcuts">Usage</a> •
-  <a href="#-screenshots">Screenshots</a> •
-  <a href="#-license">License</a>
-</p>
+[View Live Demo](https://kumaran247.github.io/Password-Generator/) · [Report Bug](https://github.com/kumaran247/Password-Generator/issues) · [Request Feature](https://github.com/kumaran247/Password-Generator/issues)
 
 </div>
 
 ---
 
-## 💡 Overview
+## 📑 Table of Contents
 
-**SecurePass** is a client-side cryptographic password generator and deep cybersecurity audit toolkit built with native browser hardware entropy via the **W3C Web Cryptography API** (`crypto.getRandomValues`).
-
-Engineered with strict **zero-knowledge architecture**, SecurePass guarantees that every password calculation, entropy estimation, and pattern penalty evaluation executes 100% locally within your browser sandbox. No passwords, credentials, or telemetry metrics ever touch external servers.
-
----
-
-## ✨ Features
-
-### 🔀 Multi-Mode Cryptographic Generation
-- **Random Complex**: 8 to 64 character alphanumeric & symbol combinations with customizable symbol sets.
-- **Memorable Passphrase (Diceware/xkcd)**: 3 to 8 words curated from a 600+ word offline dictionary with customizable word separators (`-`, `_`, `.`, space) and optional numbers.
-- **Numeric PIN Generator**: 4 to 16 digit PINs with duplicate and sequence elimination.
-- **Pronounceable Mode**: Phonetically structured syllables for easy vocalization.
-
-### 🛡️ Real-Time Strength & Entropy Audit
-- **SVG Circular Progress Gauge**: Dynamic 0–100 numerical strength score.
-- **Multi-Vector Brute-Force Matrix**: Real-time crack time calculations across:
-  - *Online Throttled (100 guesses/sec)*
-  - *High-End GPU Cluster (10 Billion guesses/sec)*
-  - *Supercomputer / Botnet (100 Trillion guesses/sec)*
-  - *Memory-Hard / Quantum (Argon2id metric)*
-- **14-Point Validation Checklist**: Evaluates length, character sets, Shannon entropy, repeated triples, sequential runs, keyboard walks, and common breach dictionary leaks.
-- **Actionable Remediation**: Context-aware security recommendations.
-
-### ⚡ Fast Presets & Productivity Tools
-- **1-Click Presets**: Banking (20 chars), Wi-Fi WPA3 (24 chars), 4-Word Passphrase, 6-Digit PIN, Maximum Security (32 chars).
-- **Offline Mobile QR Sync**: HTML5 Canvas QR code generated locally with zero network requests for instant scanning to mobile password vaults.
-- **Batch Generator**: Bulk generate 5 to 50 passwords with 1-click **.TXT** and **.CSV** export.
-- **NATO Phonetic Assistant**: Spells out password characters for phone and verbal verification.
-- **Session Password Vault**: History ledger stored in `sessionStorage` with 1-click reload, copy, delete, and purge.
+- [🚀 Project Introduction](#-project-introduction)
+- [✨ Project Overview & Features](#-project-overview--features)
+- [📸 Screenshots](#-screenshots)
+- [⛏️ Tech Stack, APIs, and Structure](#️-tech-stack-apis-and-structure)
+- [🛠️ Getting Started](#️-getting-started)
+- [🔒 Security, Privacy & Limitations](#-security-privacy--limitations)
+- [🤝 Contributing & Issues](#-contributing--issues)
+- [📄 License](#-license)
 
 ---
 
-## 👩‍💻 Tech Stack
+## 🚀 Project Introduction
 
-| Technology | Purpose |
-| :--- | :--- |
-| **HTML5 (Semantic)** | Accessible, standards-compliant DOM structure and canvas rendering |
-| **Modern CSS3** | Custom properties (CSS variables), Flexbox, CSS Grid, animations, and dark/light theming |
-| **JavaScript (ES6+)** | Zero-dependency cryptographic algorithms, UI state management, and audit engine |
-| **Web Crypto API** | `crypto.getRandomValues()` hardware entropy source |
-| **Font Awesome 6** | Comprehensive iconography |
-| **Google Fonts** | `Space Grotesk`, `Inter`, and `JetBrains Mono` typography |
+**Password Generator** is a lightweight static web application designed to help users create strong, randomized passwords and inspect existing passwords for common weaknesses—without relying on any backend server, database, or external API.
+
+Every calculation runs locally in your browser so generated and checked passwords never leave your device.
 
 ---
 
-## 📖 Sources, Standards & Math
+## ✨ Project Overview & Features
 
-- **NIST SP 800-63B**: Aligned with NIST Digital Identity Guidelines prioritizing length, character set diversity, and dictionary leak resistance.
-- **Shannon Entropy Formula**:
-  $$\text{Entropy } (H) = L \times \log_2(N)$$
-  *Where $L$ is the password length and $N$ is the character pool cardinality.*
-- **W3C Web Cryptography API**: Cryptographically secure pseudorandom number generation (CSPRNG).
+### 🔑 Password Generator
+- **Cryptographically Secure Randomness**: Uses `crypto.getRandomValues()` with rejection sampling to eliminate modulo bias and a Fisher-Yates shuffle.
+- **Custom Length Control**: Adjustable from **8 to 25 characters** (default `16`) using a synchronized slider and number input.
+- **Character Categories**: Toggle Uppercase (`A–Z`), Lowercase (`a–z`), Numbers (`0–9`), and Symbols independently.
+- **Advanced Settings**:
+  - Exclude similar characters (`O`, `0`, `I`, `l`, `1`)
+  - Avoid repeated characters
+  - Exclude ambiguous symbols (`{ } [ ] ( ) / \ ' " ~ , ; : . < >`)
+  - Require at least one character from each selected category
+- **Output Controls & Live Breakdown**: Show/Hide toggle, one-click Copy via the Clipboard API, Regenerate, Clear, and real-time counts of length, character types, and categories used.
+- **Validation**: Clear error messages for empty category selection, invalid length values, or impossible exclusion combinations.
 
----
-
-## 📦 Getting Started
-
-To run SecurePass locally on your computer:
-
-### 🚀 Prerequisites
-- Any modern web browser (Google Chrome, Mozilla Firefox, Microsoft Edge, Safari, Brave, Opera).
-- Optional: [Node.js](https://nodejs.org/) or Python if you want to use a local development server.
-
-### 🛠️ Installation & Running Locally
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/kumaran247/Password-Generator.git
-   cd Password-Generator
-   ```
-
-2. **Run locally:**
-   - **Directly in Browser**: Double-click `index.html` or open it with any web browser.
-   - **Using Python Server**:
-     ```bash
-     python -m http.server 8000
-     ```
-     *Open `http://localhost:8000` in your browser.*
-   - **Using Node.js (`npx serve`)**:
-     ```bash
-     npx serve .
-     ```
-   - **Using VS Code Live Server**: Right-click `index.html` and select **"Open with Live Server"**.
-
----
-
-## 📖 Usage & Keyboard Shortcuts
-
-- **Generate Password**: Click the **"Refresh password"** button or press <kbd>Space</kbd>.
-- **Copy Password**: Click the **"Copy password"** button, the password display box, or press <kbd>C</kbd>.
-- **Audit Existing Password**: Scroll to the **Strength Audit** section and enter any password in the analyzer input.
-- **Batch Generation**: Click **"Batch Mode"** in the top navigation or press <kbd>B</kbd>.
-- **Mobile QR Sync**: Click **"Mobile QR"** or press <kbd>Q</kbd> to generate an offline QR code.
+### 🛡️ Password Strength Checker & Security Report
+- **Independent Local Analyzer**: Masked password input with Show/Hide, Analyze, and Clear actions, plus automatic clearing of stale results when the input changes.
+- **0–100 Heuristic Score**: Classifies passwords across five levels (`Too Weak`, `Weak`, `Medium`, `Strong`, `Very Strong`) with an accessible `progressbar` indicator.
+- **Multi-Factor Pattern Evaluation**: Checks length, character variety, unique character count, common passwords and basic leetspeak variants, consecutive/cyclic repetitions, ascending/descending sequences, QWERTY keyboard walks, and predictable word-and-number formats.
+- **Actionable Security Report**: Displays six status indicators (`Good`, `Needs Improvement`, `Warning`, `Detected`), detected weaknesses, tailored improvement suggestions, and an expandable **"Why this score?"** score breakdown—without exposing the entered password text inside the report.
 
 ---
 
 ## 📸 Screenshots
 
-<div align="center">
-  <h3>✨ Live Embedded Password Generator</h3>
-  <img src="./assets/generator-preview.png" alt="SecurePass Generator Preview" width="92%" style="border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); margin-bottom: 30px;"/>
+### 1. Password Generator
+![Password Generator Screenshot](screenshots/password-generator.png)
 
-  <h3>🛡️ Real-Time Password Strength & Entropy Audit</h3>
-  <img src="./assets/audit-preview.png" alt="Password Strength Checker Preview" width="92%" style="border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);"/>
-</div>
+### 2. Password Strength Checker & Security Report
+![Password Strength Checker Screenshot](screenshots/strength-checker.png)
+
+---
+
+## ⛏️ Tech Stack, APIs, and Structure
+
+### Tech Stack & Browser APIs
+- **HTML5**: Semantic landmarks, accessible forms, and native `<details>` accordions.
+- **CSS3**: Responsive Grid and Flexbox layouts, custom CSS properties, mobile breakpoints, and `prefers-reduced-motion` support.
+- **Vanilla JavaScript (ES6+)**: Modular client-side logic with zero frameworks or build dependencies.
+- **Web Crypto API**: `crypto.getRandomValues()` for unbiased random character selection and shuffling.
+- **Clipboard API**: `navigator.clipboard.writeText()` for copying generated passwords with fallback error handling.
+
+### Project Structure
+
+```text
+Password-Generator/
+├── index.html                  # Semantic page layout and UI sections
+├── style.css                   # Light theme styling and responsive rules
+├── script.js                   # Generator, strength analyzer, and UI logic
+├── screenshots/
+│   ├── password-generator.png  # Password Generator UI screenshot
+│   └── strength-checker.png    # Password Strength Checker UI screenshot
+└── README.md                   # Project documentation
+```
+
+---
+
+## 🛠️ Getting Started
+
+### Prerequisites
+- Any modern web browser (Chrome, Firefox, Edge, or Safari).
+- No Node.js server, package installation, database, or build step is required.
+
+### Installation & Usage
+
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/kumaran247/Password-Generator.git
+   ```
+2. **Navigate into the project folder**
+   ```bash
+   cd Password-Generator
+   ```
+3. **Run the project**
+   - Open `index.html` directly in your browser, **or**
+   - Serve the directory with any static server (recommended so `navigator.clipboard.writeText()` runs in a secure `http://localhost` context):
+     ```bash
+     npx serve .
+     ```
+     or using Python:
+     ```bash
+     python -m http.server 8000
+     ```
+
+### GitHub Pages Deployment
+1. Push the project files to the `main` branch on GitHub.
+2. Open **Settings → Pages** in the repository.
+3. Set **Source** to **Deploy from a branch**, select `main` and `/ (root)`, and click **Save**.
+
+---
+
+## 🔒 Security, Privacy & Limitations
+
+- **Zero `Math.random()`**: All password generation and shuffling rely exclusively on `crypto.getRandomValues()`.
+- **100% Local Processing**: Passwords are never transmitted to any server, logged to the console, appended to URLs, or saved to browser storage.
+- **Heuristic Limitations**: The 0–100 strength score is an application-specific local heuristic—not a standardized security rating—and checks against a built-in pattern list rather than external data-breach databases.
+
+---
+
+## 🤝 Contributing & Issues
+
+Contributions, bug reports, and feature suggestions are welcome!
+
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/your-feature`)
+3. Commit your changes (`git commit -m "Add your feature"`)
+4. Push to the branch (`git push origin feature/your-feature`)
+5. Open a Pull Request
+
+Found a bug or have an idea? Open an issue on the [Issues page](https://github.com/kumaran247/Password-Generator/issues).
 
 ---
 
 ## 📄 License
 
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
+This project is open source and available under the [MIT License](https://opensource.org/licenses/MIT).
 
 ---
-## 👤 Author
 
-Kumaran R T
-
-GitHub: https://github.com/kumaran247
-
-Linked In: https://www.linkedin.com/in/kumaran24/
-
+<div align="center">
+Made by <a href="https://github.com/kumaran247">Kumaran</a>
+</div>
