@@ -154,7 +154,8 @@ This project is open source and available under the [MIT License](https://openso
 
 ---
 
-👨‍💻 Author
+## 👨‍💻 Author
+
 Kumaran R T
 
 GitHub: https://github.com/kumaran247
