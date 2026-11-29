@@ -134,18 +134,6 @@ Password-Generator/
 
 ---
 
-## 🤝 Contributing & Issues
-
-Contributions, bug reports, and feature suggestions are welcome!
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/your-feature`)
-3. Commit your changes (`git commit -m "Add your feature"`)
-4. Push to the branch (`git push origin feature/your-feature`)
-5. Open a Pull Request
-
-Found a bug or have an idea? Open an issue on the [Issues page](https://github.com/kumaran247/Password-Generator/issues).
-
 ---
 
 ## 📄 License
